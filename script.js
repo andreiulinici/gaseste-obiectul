@@ -316,12 +316,11 @@ nextButton.addEventListener("click", () => {
   let alphabetRoundIndex = 0;
   let alphabetSolved = false;
   let speechRequestId = 0;
-  let activeAudioUrl;
+  let audioContext;
+  let activeAudioSource;
   let offlinePreparation;
   let piperSessionPromise;
   let piperWarmupPromise;
-  const onlineSpeech = new Audio();
-  onlineSpeech.preload = "none";
   const piperVoiceId = "ro_RO-mihai-medium";
 
   gameTabs.forEach((tab) => {
@@ -356,13 +355,21 @@ nextButton.addEventListener("click", () => {
       });
   }
 
+  function unlockAudioPlayback() {
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) return;
+    audioContext ||= new AudioContextConstructor();
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch((error) => {
+        console.warn("Browserul nu a permis activarea redării audio.", error);
+      });
+    }
+  }
+
   function cancelLetterSpeech() {
     speechRequestId += 1;
-    onlineSpeech.pause();
-    onlineSpeech.removeAttribute("src");
-    onlineSpeech.load();
-    if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl);
-    activeAudioUrl = undefined;
+    activeAudioSource?.stop();
+    activeAudioSource = undefined;
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }
 
@@ -505,32 +512,36 @@ nextButton.addEventListener("click", () => {
       : getPiperSession().then((session) => session.predict(item.spoken));
     speechPromise.then((blob) => {
       if (requestId !== speechRequestId) return;
-      const audioUrl = URL.createObjectURL(blob);
-      activeAudioUrl = audioUrl;
-      onlineSpeech.src = audioUrl;
-      onlineSpeech.onplaying = () => {
-        if (requestId !== speechRequestId) return;
-        alphabetFeedbackIcon.textContent = "🔊";
-        alphabetFeedbackText.textContent = "Ascultă cuvântul!";
-      };
-      onlineSpeech.onended = () => {
-        URL.revokeObjectURL(audioUrl);
-        if (activeAudioUrl === audioUrl) activeAudioUrl = undefined;
-      };
-      onlineSpeech.onerror = () => {
-        if (requestId === speechRequestId) {
-          const audioErrorMessages = {
-            1: "redarea a fost întreruptă",
-            2: "nu s-a putut citi datele audio",
-            3: "nu s-a putut decoda sunetul",
-            4: "format audio incompatibil",
+      if (!audioContext || audioContext.state !== "running") {
+        alphabetFeedbackIcon.textContent = "👆";
+        alphabetFeedbackText.textContent = "Apasă «Ascultă din nou» pentru a reda cuvântul.";
+        return;
+      }
+
+      return blob.arrayBuffer()
+        .then((audioData) => audioContext.decodeAudioData(audioData))
+        .then((audioBuffer) => {
+          if (requestId !== speechRequestId) return;
+          const source = audioContext.createBufferSource();
+          source.buffer = audioBuffer;
+          source.connect(audioContext.destination);
+          source.onended = () => {
+            if (activeAudioSource === source) activeAudioSource = undefined;
           };
-          showSpeechError(new Error(audioErrorMessages[onlineSpeech.error?.code] || "eroare audio necunoscută"));
-        }
-      };
-      return onlineSpeech.play();
+          activeAudioSource = source;
+          source.start();
+          alphabetFeedbackIcon.textContent = "🔊";
+          alphabetFeedbackText.textContent = "Ascultă cuvântul!";
+        });
     }).catch((error) => {
-      if (requestId === speechRequestId) showSpeechError(error);
+      if (requestId === speechRequestId) {
+        if (error?.name === "NotAllowedError") {
+          alphabetFeedbackIcon.textContent = "👆";
+          alphabetFeedbackText.textContent = "Apasă «Ascultă din nou» pentru a reda cuvântul.";
+        } else {
+          showSpeechError(error);
+        }
+      }
     });
   }
 
@@ -617,6 +628,7 @@ nextButton.addEventListener("click", () => {
       });
       if (tab.dataset.game === "alphabet-game") {
         prepareOfflineVoice();
+        unlockAudioPlayback();
         speakLetter();
       } else {
         cancelLetterSpeech();
@@ -624,8 +636,12 @@ nextButton.addEventListener("click", () => {
     });
   });
 
-  speakButton.addEventListener("click", speakLetter);
+  speakButton.addEventListener("click", () => {
+    unlockAudioPlayback();
+    speakLetter();
+  });
   alphabetNextButton.addEventListener("click", () => {
+    unlockAudioPlayback();
     alphabetRoundIndex = (alphabetRoundIndex + 1) % alphabet.length;
     if (alphabetRoundIndex === 0) score = 0;
     scoreElement.textContent = score;
@@ -637,7 +653,6 @@ nextButton.addEventListener("click", () => {
   showAlphabetRound();
   if (currentGame === "alphabet-game") {
     prepareOfflineVoice();
-    speakLetter();
   }
 }
 
