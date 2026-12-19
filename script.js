@@ -1,0 +1,267 @@
+const items = [
+  ["🐱", "Pisică", "Miau! Îi place să toarcă."],
+  ["🍎", "Măr", "E gustos și crește în pom."],
+  ["🚗", "Mașină", "Vrum-vrum! Merge pe șosea."],
+  ["🐶", "Cățel", "Ham-ham! E un prieten jucăuș."],
+  ["🍌", "Banană", "E galbenă și tare bună."],
+  ["🦋", "Fluture", "Are aripi colorate și zboară."],
+  ["☀️", "Soare", "Ne încălzește ziua."],
+  ["🐘", "Elefant", "E mare și are o trompă lungă."],
+  ["🐰", "Iepuraș", "Are urechi lungi și îi place să țopăie."],
+  ["🐴", "Cal", "Poate galopa și face i-ha-ha."],
+  ["🐮", "Vacă", "Ne dă lapte și spune muuu."],
+  ["🐷", "Purceluș", "E roz și spune groh-groh."],
+  ["🐑", "Oaie", "Are lână moale și spune bee."],
+  ["🐔", "Găină", "Face ouă și cotcodăcește."],
+  ["🦆", "Rățușcă", "Înoată în apă și face mac-mac."],
+  ["🐸", "Broscuță", "Sare și îi place să stea lângă apă."],
+  ["🐟", "Pește", "Înoată în apă cu înotătoarele."],
+  ["🐢", "Țestoasă", "Poartă o căsuță tare în spate."],
+  ["🐵", "Maimuță", "Se leagănă prin copaci."],
+  ["🦁", "Leu", "Este regele animalelor și rage tare."],
+  ["🐯", "Tigru", "Are dungi și lăbuțe puternice."],
+  ["🐻", "Urs", "E mare și păros, îi place mierea."],
+  ["🐼", "Panda", "E alb-negru și ronțăie bambus."],
+  ["🦒", "Girafă", "Are un gât foarte, foarte lung."],
+  ["🦓", "Zebră", "Are dungi albe și negre."],
+  ["🦊", "Vulpe", "Are o coadă stufoasă și roșcată."],
+  ["🐨", "Koala", "Stă în copac și mănâncă frunze."],
+  ["🐧", "Pinguin", "Merge legănat și iubește frigul."],
+  ["🦉", "Bufniță", "Are ochi mari și zboară noaptea."],
+  ["🐦", "Pasăre", "Are pene și ciripește."],
+  ["🐝", "Albinuță", "Zumzăie și face miere."],
+  ["🐞", "Buburuză", "E mică, roșie și are buline."],
+  ["🐌", "Melc", "Se mișcă încet și poartă o cochilie."],
+  ["🕷️", "Păianjen", "Are opt piciorușe și țese o pânză."],
+  ["🐳", "Balenă", "Este uriașă și trăiește în mare."],
+  ["🐬", "Delfin", "Înoată repede și sare din apă."],
+  ["🐙", "Caracatiță", "Are opt brațe și locuiește în mare."],
+  ["🦀", "Crab", "Merge într-o parte și are clești."],
+  ["🦈", "Rechin", "Este un pește mare cu mulți dinți."],
+  ["🐚", "Scoică", "Se găsește pe plajă, lângă mare."],
+  ["🍉", "Pepene", "E mare, verde pe dinafară și roșu înăuntru."],
+  ["🍓", "Căpșună", "E mică, roșie și are semințe."],
+  ["🍊", "Portocală", "E rotundă și plină de suc."],
+  ["🍐", "Pară", "E dulce și are formă de clopoțel."],
+  ["🍑", "Piersică", "E pufoasă și are un sâmbure mare."],
+  ["🍒", "Cireșe", "Sunt mici, roșii și cresc câte două."],
+  ["🍇", "Struguri", "Cresc într-un ciorchine."],
+  ["🍍", "Ananas", "Are coajă țepoasă și un moț verde."],
+  ["🍋", "Lămâie", "E galbenă și acrișoară."],
+  ["🌽", "Porumb", "Are boabe galbene și crește pe tulpină."],
+  ["🥕", "Morcov", "E portocaliu și îl ronțăie iepurașii."],
+  ["🍅", "Roșie", "E rotundă, roșie și crește în grădină."],
+  ["🥦", "Broccoli", "Arată ca un copăcel verde."],
+  ["🍄", "Ciupercă", "Are picioruș și o pălărie rotundă."],
+  ["🍞", "Pâine", "O mâncăm la masă, cu unt sau gem."],
+  ["🧀", "Brânză", "E galbenă și are uneori găurele."],
+  ["🎂", "Tort", "Are lumânări și îl mâncăm de ziua cuiva."],
+  ["🍪", "Biscuit", "E dulce și merge bine cu lapte."],
+  ["🍦", "Înghețată", "E rece și se topește la soare."],
+  ["🍕", "Pizza", "Are blat rotund și multă brânză."],
+  ["🥛", "Lapte", "E alb și îl bem din pahar."],
+  ["🥚", "Ou", "E mic și are coajă."],
+  ["⚽", "Minge", "O rostogolim și o lovim cu piciorul."],
+  ["🧸", "Ursuleț", "E moale și bun de îmbrățișat."],
+  ["🪁", "Zmeu", "Zboară pe cer când bate vântul."],
+  ["🎈", "Balon", "Plutește în aer și e colorat."],
+  ["🪆", "Păpușă", "Ne place să ne jucăm cu ea."],
+  ["🧱", "Cuburi", "Le punem unul peste altul ca să construim."],
+  ["📕", "Carte", "Are pagini și povești frumoase."],
+  ["✏️", "Creion", "Cu el desenăm și scriem."],
+  ["✂️", "Foarfecă", "Taie hârtia cu două lame."],
+  ["🎒", "Ghiozdan", "Îl purtăm în spate și punem lucruri în el."],
+  ["🕒", "Ceas", "Ne arată cât este ora."],
+  ["🔑", "Cheie", "Cu ea deschidem ușa."],
+  ["☂️", "Umbrelă", "Ne ține de ploaie."],
+  ["👒", "Pălărie", "O punem pe cap când e soare."],
+  ["👟", "Pantof", "Îl purtăm în picior când ieșim afară."],
+  ["🧦", "Șosetă", "O punem pe picior, sub pantof."],
+  ["👕", "Tricou", "Îl purtăm pe noi când e cald."],
+  ["👓", "Ochelari", "Îi punem pe nas ca să vedem mai bine."],
+  ["🪥", "Periuță", "Cu ea ne spălăm dinții."],
+  ["🧼", "Săpun", "Face spumă când ne spălăm pe mâini."],
+  ["🛏️", "Pat", "În el dormim noaptea."],
+  ["🪑", "Scaun", "Pe el ne așezăm."],
+  ["🏠", "Casă", "Aici locuim împreună."],
+  ["🌳", "Copac", "Are trunchi, ramuri și frunze."],
+  ["🌷", "Floare", "E colorată și miroase frumos."],
+  ["☁️", "Nor", "Plutește pe cer și poate aduce ploaie."],
+  ["🌈", "Curcubeu", "Are multe culori și apare după ploaie."],
+  ["⭐", "Stea", "Strălucește pe cer noaptea."],
+  ["🌙", "Lună", "O vedem pe cer când se face seară."],
+  ["🔥", "Foc", "Este fierbinte și luminează."],
+  ["⛄", "Om de zăpadă", "Îl facem afară când ninge."],
+  ["⛰️", "Munte", "E înalt și urcăm pe potecă."],
+  ["⛵", "Barcă", "Plutește pe apă."],
+  ["🚂", "Tren", "Merge pe șine și are multe vagoane."],
+  ["✈️", "Avion", "Zboară sus, printre nori."],
+  ["🚌", "Autobuz", "Duce mulți oameni prin oraș."],
+  ["🚚", "Camion", "Cară lucruri mari pe șosea."],
+  ["🚜", "Tractor", "Ajută oamenii să lucreze pe câmp."],
+];
+
+const rounds = items.map((item, index) => {
+  const choices = [
+    item[1],
+    items[(index + 1) % items.length][1],
+    items[(index + 2) % items.length][1],
+  ];
+  const answerPosition = index % choices.length;
+  choices.push(...choices.splice(0, answerPosition));
+  return { object: item[0], answer: item[1], hint: item[2], choices };
+});
+
+const picture = document.querySelector("#picture");
+const object = document.querySelector("#object");
+const veil = document.querySelector("#veil");
+const progressFill = document.querySelector("#progress-fill");
+const revealButton = document.querySelector("#reveal-button");
+const revealHint = document.querySelector("#reveal-hint");
+const feedback = document.querySelector("#feedback");
+const feedbackIcon = document.querySelector("#feedback-icon");
+const feedbackText = document.querySelector("#feedback-text");
+const answers = document.querySelector("#answers");
+const nextButton = document.querySelector("#next-button");
+const roundCount = document.querySelector("#round-count");
+const scoreElement = document.querySelector("#score");
+const celebration = document.querySelector("#celebration");
+const soundToggle = document.querySelector("#sound-toggle");
+const soundIcon = document.querySelector("#sound-icon");
+
+let roundIndex = 0;
+let score = 0;
+let revealPercent = 0;
+let solved = false;
+let soundEnabled = false;
+let audioContext;
+
+function playTone(frequency, duration = 0.13) {
+  if (!soundEnabled) return;
+  audioContext ??= new window.AudioContext();
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  oscillator.type = "sine";
+  oscillator.frequency.value = frequency;
+  gain.gain.setValueAtTime(0.08, audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + duration);
+}
+
+function showRound() {
+  const round = rounds[roundIndex];
+  roundCount.textContent = `${roundIndex + 1} / ${rounds.length}`;
+  object.textContent = round.object;
+  picture.classList.remove("is-revealed", "is-solved");
+  picture.style.setProperty("--reveal", "0%");
+  progressFill.style.width = "0%";
+  revealPercent = 0;
+  solved = false;
+  revealButton.disabled = false;
+  revealButton.setAttribute("aria-label", "Descoperă puțin din imagine");
+  revealHint.innerHTML = '<span aria-hidden="true">👀</span> Apasă să descoperi!';
+  feedback.className = "feedback";
+  feedbackIcon.textContent = "💭";
+  feedbackText.textContent = "Ce crezi că se ascunde?";
+  nextButton.hidden = true;
+  answers.hidden = false;
+  answers.replaceChildren(...round.choices.map((choice) => {
+    const button = document.createElement("button");
+    button.className = "answer";
+    button.type = "button";
+    button.dataset.choice = choice;
+    button.innerHTML = `<span class="answer-emoji" aria-hidden="true">${getEmoji(choice)}</span><span>${choice}</span>`;
+    button.addEventListener("click", () => chooseAnswer(button, choice));
+    return button;
+  }));
+}
+
+function getEmoji(choice) {
+  return items.find((item) => item[1] === choice)[0];
+}
+
+function revealMore() {
+  if (solved) return;
+  revealPercent = Math.min(100, revealPercent + 24);
+  picture.classList.add("is-revealed");
+  picture.style.setProperty("--reveal", `${revealPercent}%`);
+  progressFill.style.width = `${revealPercent}%`;
+  revealButton.setAttribute("aria-label", revealPercent === 100 ? "Imaginea este descoperită" : "Descoperă mai mult din imagine");
+  playTone(480 + revealPercent * 2);
+}
+
+function chooseAnswer(button, choice) {
+  if (solved) return;
+  const round = rounds[roundIndex];
+  if (choice === round.answer) {
+    solved = true;
+    score += 1;
+    scoreElement.textContent = score;
+    picture.classList.add("is-solved");
+    revealPercent = 100;
+    progressFill.style.width = "100%";
+    revealButton.disabled = true;
+    button.classList.add("selected-correct");
+    feedback.className = "feedback correct";
+    feedbackIcon.textContent = "🎉";
+    feedbackText.textContent = `Bravo! Este ${round.answer.toLowerCase()}! ${round.hint}`;
+    answers.querySelectorAll(".answer").forEach((answerButton) => {
+      answerButton.disabled = true;
+      if (answerButton !== button) answerButton.classList.add("muted");
+    });
+    nextButton.hidden = false;
+    nextButton.innerHTML = roundIndex === rounds.length - 1
+      ? 'Ai terminat! Joacă din nou <span aria-hidden="true">↻</span>'
+      : 'Următorul joc <span aria-hidden="true">→</span>';
+    playTone(660, 0.18);
+    window.setTimeout(() => playTone(880, 0.22), 110);
+    celebrate();
+    return;
+  }
+
+  button.classList.add("selected-wrong");
+  feedback.className = "feedback wrong";
+  feedbackIcon.textContent = "🌱";
+  feedbackText.textContent = "Mai încearcă! Apasă pe imagine ca să vezi mai mult.";
+  button.disabled = true;
+  playTone(260, 0.2);
+  window.setTimeout(() => {
+    button.classList.remove("selected-wrong");
+    button.classList.add("muted");
+  }, 420);
+}
+
+function celebrate() {
+  const colors = ["#ffca65", "#9d83eb", "#ff8e9d", "#75ceb0", "#71b9e8"];
+  for (let index = 0; index < 24; index += 1) {
+    const piece = document.createElement("span");
+    piece.className = "confetti";
+    piece.style.left = `${Math.random() * 100}%`;
+    piece.style.background = colors[index % colors.length];
+    piece.style.animationDelay = `${Math.random() * 0.35}s`;
+    piece.style.setProperty("--drift", `${Math.random() * 120 - 60}px`);
+    celebration.append(piece);
+    window.setTimeout(() => piece.remove(), 1800);
+  }
+}
+
+revealButton.addEventListener("click", revealMore);
+nextButton.addEventListener("click", () => {
+  roundIndex = (roundIndex + 1) % rounds.length;
+  if (roundIndex === 0) score = 0;
+  scoreElement.textContent = score;
+  showRound();
+});
+
+soundToggle.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  soundIcon.textContent = soundEnabled ? "🔊" : "🔈";
+  soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+  soundToggle.setAttribute("aria-label", soundEnabled ? "Oprește sunetul" : "Pornește sunetul");
+  if (soundEnabled) playTone(660);
+});
+
+showRound();

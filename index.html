@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fff9ee" />
+    <title>Ghicește ce se ascunde!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Acasă">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>Joacă și descoperă</span>
+        </a>
+        <div class="top-actions">
+          <div class="score-pill" aria-label="Scorul tău">
+            <span aria-hidden="true">⭐</span>
+            <span id="score">0</span>
+          </div>
+          <button class="sound-button" id="sound-toggle" type="button" aria-label="Pornește sunetul" aria-pressed="false">
+            <span id="sound-icon" aria-hidden="true">🔈</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="game" aria-labelledby="game-title">
+        <div class="intro">
+          <div class="eyebrow"><span aria-hidden="true">🧩</span> Un joc mic pentru exploratori mari</div>
+          <h1 id="game-title">Ghicește ce se <span>ascunde!</span></h1>
+          <p>Privește cu atenție și alege ce crezi că este.</p>
+        </div>
+
+        <div class="game-card">
+          <div class="round-info">
+            <span class="round-label">CE ESTE AICI?</span>
+            <span class="round-count" id="round-count">1 / 8</span>
+          </div>
+
+          <div class="picture" id="picture" aria-label="O imagine ascunsă">
+            <div class="picture-sparkle sparkle-one" aria-hidden="true">✦</div>
+            <div class="picture-sparkle sparkle-two" aria-hidden="true">✧</div>
+            <div class="picture-sparkle sparkle-three" aria-hidden="true">✦</div>
+            <div class="object" id="object" aria-hidden="true">🐱</div>
+            <div class="veil" id="veil" aria-hidden="true"></div>
+            <div class="reveal-hint" id="reveal-hint"><span aria-hidden="true">👀</span> Apasă să descoperi!</div>
+            <button class="picture-button" id="reveal-button" type="button" aria-label="Descoperă puțin din imagine"></button>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+          </div>
+
+          <div class="feedback" id="feedback" aria-live="polite">
+            <span class="feedback-icon" id="feedback-icon" aria-hidden="true">💭</span>
+            <span id="feedback-text">Ce crezi că se ascunde?</span>
+          </div>
+
+          <div class="answers" id="answers" aria-label="Alege răspunsul">
+            <button class="answer" type="button" data-choice="Pisică"><span class="answer-emoji" aria-hidden="true">🐱</span><span>Pisică</span></button>
+            <button class="answer" type="button" data-choice="Măr"><span class="answer-emoji" aria-hidden="true">🍎</span><span>Măr</span></button>
+            <button class="answer" type="button" data-choice="Mașină"><span class="answer-emoji" aria-hidden="true">🚗</span><span>Mașină</span></button>
+          </div>
+
+          <button class="next-button" id="next-button" type="button" hidden>Următorul joc <span aria-hidden="true">→</span></button>
+        </div>
+
+        <div class="helper"><span aria-hidden="true">💡</span> Poți apăsa de mai multe ori ca să vezi mai mult!</div>
+      </section>
+
+      <footer>Cu fiecare ghicitoare, descoperi ceva nou <span aria-hidden="true">💛</span></footer>
+      <div class="celebration" id="celebration" aria-hidden="true"></div>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
