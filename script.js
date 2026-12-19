@@ -344,9 +344,16 @@ nextButton.addEventListener("click", () => {
       activeController = newController;
     }, { once: true });
 
-    navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" }).catch((error) => {
-      console.error("Nu s-a putut pregăti jocul pentru folosire offline.", error);
-    });
+    navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" })
+      .then(() => navigator.serviceWorker.ready)
+      .then((registration) => {
+        if (!navigator.serviceWorker.controller) {
+          registration.active?.postMessage({ type: "CLAIM_CLIENTS" });
+        }
+      })
+      .catch((error) => {
+        console.error("Nu s-a putut pregăti jocul pentru folosire offline.", error);
+      });
   }
 
   function cancelLetterSpeech() {
@@ -360,18 +367,30 @@ nextButton.addEventListener("click", () => {
   }
 
   async function waitForServiceWorkerControl() {
-    if (navigator.serviceWorker?.controller) return;
-    if (!navigator.serviceWorker) throw new Error("Pentru folosirea offline, deschide jocul prin HTTPS.");
+    if (navigator.serviceWorker?.controller) return true;
+    if (!navigator.serviceWorker) return false;
 
-    await new Promise((resolve, reject) => {
+    try {
+      const registration = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((resolve) => window.setTimeout(() => resolve(null), 3000)),
+      ]);
+      if (!registration) return false;
+      registration.active?.postMessage({ type: "CLAIM_CLIENTS" });
+    } catch (error) {
+      console.warn("Service worker-ul nu a putut fi activat pentru cache offline.", error);
+      return false;
+    }
+
+    return new Promise((resolve) => {
       const timeout = window.setTimeout(() => {
         navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
-        reject(new Error("Service worker-ul nu a preluat pagina."));
-      }, 10000);
+        resolve(Boolean(navigator.serviceWorker.controller));
+      }, 3000);
       function onControllerChange() {
         window.clearTimeout(timeout);
         navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
-        resolve();
+        resolve(true);
       }
       navigator.serviceWorker.addEventListener("controllerchange", onControllerChange, { once: true });
     });
@@ -382,7 +401,10 @@ nextButton.addEventListener("click", () => {
       throw new Error("Acest browser nu permite păstrarea modelului vocal offline.");
     }
 
-    await waitForServiceWorkerControl();
+    const hasOfflineController = await waitForServiceWorkerControl();
+    if (!hasOfflineController) {
+      console.info("Modelul vocal va fi încărcat online; service worker-ul nu controlează această pagină încă.");
+    }
     if (!piperSessionPromise) {
       piperSessionPromise = import("@mintplex-labs/piper-tts-web")
         .then(({ TtsSession }) => TtsSession.create({

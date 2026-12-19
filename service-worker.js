@@ -40,6 +40,12 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "CLAIM_CLIENTS") {
+    event.waitUntil(self.clients.claim());
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const requestUrl = new URL(event.request.url);
   if (event.request.method !== "GET") return;
