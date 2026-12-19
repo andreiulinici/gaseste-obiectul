@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fff9ee" />
     <title>Ghicește ce se ascunde!</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "@mintplex-labs/piper-tts-web": "https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/dist/piper-tts-web.js",
+          "onnxruntime-web": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.min.js",
+          "onnxruntime-web/wasm": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.wasm.min.js",
+          "onnxruntime-web/wasm-core": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.wasm-core.min.js"
+        }
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -100,12 +110,16 @@
           <div class="answers letter-answers" id="letter-answers" aria-label="Alege litera"></div>
           <button class="next-button" id="alphabet-next-button" type="button" hidden>Următoarea literă <span aria-hidden="true">→</span></button>
         </div>
+        <div class="offline-voice" aria-live="polite">
+          <span id="offline-voice-status">La prima folosire se descarcă modelul vocal (~90 MB); apoi funcționează offline.</span>
+          <button class="offline-retry" id="offline-retry" type="button" hidden>Încearcă din nou</button>
+        </div>
         <div class="helper"><span aria-hidden="true">💡</span> Poți asculta cuvântul de câte ori dorești. Greșelile fac parte din învățare!</div>
       </section>
 
       <footer>Cu fiecare ghicitoare, descoperi ceva nou <span aria-hidden="true">💛</span></footer>
       <div class="celebration" id="celebration" aria-hidden="true"></div>
     </main>
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
   </body>
 </html>

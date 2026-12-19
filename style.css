@@ -237,6 +237,42 @@ h1 span { color: var(--purple); }
 
 .alphabet-game .helper { max-width: 580px; text-align: center; }
 
+.offline-voice {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px auto 0;
+  color: #777184;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.offline-voice.is-error { color: #a45b4b; }
+
+.offline-retry {
+  padding: 5px 10px;
+  border: 1px solid #dcd1fa;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--purple-dark);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.offline-retry:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 3px; }
+
+.offline-app-status {
+  margin: 0;
+  color: #928a7b;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .round-info {
   display: flex;
   justify-content: space-between;

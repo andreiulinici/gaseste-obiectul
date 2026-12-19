@@ -309,12 +309,20 @@ nextButton.addEventListener("click", () => {
   const alphabetFeedbackIcon = document.querySelector("#alphabet-feedback-icon");
   const alphabetFeedbackText = document.querySelector("#alphabet-feedback-text");
   const alphabetNextButton = document.querySelector("#alphabet-next-button");
+  const offlineVoice = document.querySelector("#offline-voice-status");
+  const offlineVoiceContainer = document.querySelector(".offline-voice");
+  const offlineRetryButton = document.querySelector("#offline-retry");
 
   let alphabetRoundIndex = 0;
   let alphabetSolved = false;
   let speechRequestId = 0;
+  let activeAudioUrl;
+  let offlinePreparation;
+  let piperSessionPromise;
+  let piperWarmupPromise;
   const onlineSpeech = new Audio();
   onlineSpeech.preload = "none";
+  const piperVoiceId = "ro_RO-mihai-medium";
 
   gameTabs.forEach((tab) => {
     const isActive = tab.dataset.game === currentGame;
@@ -326,12 +334,114 @@ nextButton.addEventListener("click", () => {
   });
   localStorage.setItem("gaseste-obiectul-current-game", currentGame);
 
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+      console.error("Nu s-a putut pregăti jocul pentru folosire offline.", error);
+    });
+  }
+
   function cancelLetterSpeech() {
     speechRequestId += 1;
     onlineSpeech.pause();
     onlineSpeech.removeAttribute("src");
     onlineSpeech.load();
+    if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl);
+    activeAudioUrl = undefined;
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  async function waitForServiceWorkerControl() {
+    if (navigator.serviceWorker?.controller) return;
+    if (!navigator.serviceWorker) throw new Error("Pentru folosirea offline, deschide jocul prin HTTPS.");
+
+    await new Promise((resolve, reject) => {
+      const timeout = window.setTimeout(() => {
+        navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+        reject(new Error("Service worker-ul nu a preluat pagina."));
+      }, 10000);
+      function onControllerChange() {
+        window.clearTimeout(timeout);
+        navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+        resolve();
+      }
+      navigator.serviceWorker.addEventListener("controllerchange", onControllerChange, { once: true });
+    });
+  }
+
+  async function getPiperSession() {
+    if (!navigator.storage?.getDirectory) {
+      throw new Error("Acest browser nu permite păstrarea modelului vocal offline.");
+    }
+
+    await waitForServiceWorkerControl();
+    if (!piperSessionPromise) {
+      piperSessionPromise = import("@mintplex-labs/piper-tts-web")
+        .then(({ TtsSession }) => TtsSession.create({
+          voiceId: piperVoiceId,
+          progress: ({ loaded, total }) => {
+            const loadedMegabytes = Math.round(loaded / 1024 / 1024);
+            const totalMegabytes = total ? Math.round(total / 1024 / 1024) : 63;
+            setOfflineVoiceStatus(loaded >= total && total
+              ? "Modelul vocal a fost descărcat; se pregătește motorul offline…"
+              : `Se descarcă modelul vocal… ${loadedMegabytes} din ${totalMegabytes} MB`);
+          },
+        }))
+        .catch((error) => {
+          piperSessionPromise = undefined;
+          throw error;
+        });
+    }
+    return piperSessionPromise;
+  }
+
+  function warmupPiper() {
+    if (!piperWarmupPromise) {
+      piperWarmupPromise = getPiperSession()
+        .then((session) => {
+          setOfflineVoiceStatus("Se pregătește motorul de pronunțare pentru folosire offline…");
+          return session.predict(alphabet[0].spoken);
+        })
+        .catch((error) => {
+          piperWarmupPromise = undefined;
+          throw error;
+        });
+    }
+    return piperWarmupPromise;
+  }
+
+  function setOfflineVoiceStatus(message, failed = false, retry = false) {
+    offlineVoiceContainer.hidden = false;
+    offlineVoice.textContent = message;
+    offlineVoiceContainer.classList.toggle("is-error", failed);
+    offlineRetryButton.hidden = !retry;
+  }
+
+  async function prepareOfflineVoice() {
+    if (offlinePreparation) return offlinePreparation;
+
+    offlinePreparation = (async () => {
+      const romanianVoice = window.speechSynthesis?.getVoices()
+        .some((voice) => /^ro(?:-|$)/i.test(voice.lang));
+      if (romanianVoice) {
+        offlineVoiceContainer.hidden = true;
+        return;
+      }
+
+      setOfflineVoiceStatus("Se descarcă modelul vocal pentru folosire offline…");
+      try {
+        await warmupPiper();
+        offlineVoiceContainer.hidden = true;
+      } catch (error) {
+        console.error("Nu s-a putut pregăti modelul vocal românesc.", error);
+        setOfflineVoiceStatus("Nu s-a putut pregăti vocea offline. Verifică internetul și spațiul disponibil, apoi încearcă din nou.", true, true);
+      }
+    })();
+
+    try {
+      await offlinePreparation;
+    } finally {
+      offlinePreparation = undefined;
+    }
   }
 
   function speakLetter() {
@@ -359,16 +469,28 @@ nextButton.addEventListener("click", () => {
     alphabetFeedback.className = "feedback";
     alphabetFeedbackIcon.textContent = "⏳";
     alphabetFeedbackText.textContent = "Se pregătește pronunțarea în limba română…";
-    onlineSpeech.onplaying = () => {
+    const speechPromise = alphabetRoundIndex === 0 && piperWarmupPromise
+      ? piperWarmupPromise
+      : getPiperSession().then((session) => session.predict(item.spoken));
+    speechPromise.then((blob) => {
       if (requestId !== speechRequestId) return;
-      alphabetFeedbackIcon.textContent = "🔊";
-      alphabetFeedbackText.textContent = "Ascultă cuvântul!";
-    };
-    onlineSpeech.onerror = () => {
-      if (requestId === speechRequestId) showSpeechError();
-    };
-    onlineSpeech.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ro&q=${encodeURIComponent(item.spoken)}`;
-    onlineSpeech.play().catch(() => {
+      const audioUrl = URL.createObjectURL(blob);
+      activeAudioUrl = audioUrl;
+      onlineSpeech.src = audioUrl;
+      onlineSpeech.onplaying = () => {
+        if (requestId !== speechRequestId) return;
+        alphabetFeedbackIcon.textContent = "🔊";
+        alphabetFeedbackText.textContent = "Ascultă cuvântul!";
+      };
+      onlineSpeech.onended = () => {
+        URL.revokeObjectURL(audioUrl);
+        if (activeAudioUrl === audioUrl) activeAudioUrl = undefined;
+      };
+      onlineSpeech.onerror = () => {
+        if (requestId === speechRequestId) showSpeechError();
+      };
+      return onlineSpeech.play();
+    }).catch(() => {
       if (requestId === speechRequestId) showSpeechError();
     });
   }
@@ -376,7 +498,7 @@ nextButton.addEventListener("click", () => {
   function showSpeechError() {
     alphabetFeedback.className = "feedback wrong";
     alphabetFeedbackIcon.textContent = "🔤";
-    alphabetFeedbackText.textContent = "Nu s-a putut reda vocea română. Verifică internetul și încearcă din nou.";
+    alphabetFeedbackText.textContent = "Nu s-a putut pregăti vocea română. Verifică internetul sau spațiul disponibil și încearcă din nou.";
   }
 
   function showAlphabetRound() {
@@ -454,6 +576,7 @@ nextButton.addEventListener("click", () => {
         view.hidden = view.id !== tab.dataset.game;
       });
       if (tab.dataset.game === "alphabet-game") {
+        prepareOfflineVoice();
         speakLetter();
       } else {
         cancelLetterSpeech();
@@ -470,8 +593,12 @@ nextButton.addEventListener("click", () => {
     speakLetter();
   });
 
+  offlineRetryButton.addEventListener("click", prepareOfflineVoice);
   showAlphabetRound();
-  if (currentGame === "alphabet-game") speakLetter();
+  if (currentGame === "alphabet-game") {
+    prepareOfflineVoice();
+    speakLetter();
+  }
 }
 
 soundToggle.addEventListener("click", () => {
