@@ -174,6 +174,47 @@ h1 span { color: var(--purple); }
 
 .alphabet-card { max-width: 680px; margin: 0 auto; }
 
+.alphabet-navigation {
+  width: min(100%, 680px);
+  margin: 16px auto 0;
+  padding: 14px;
+  border: 1px solid #f2e9db;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .76);
+}
+
+.alphabet-navigation-label {
+  margin: 0 0 10px;
+  color: #827d91;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.alphabet-letter-list {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.alphabet-jump {
+  display: grid;
+  min-width: 0;
+  min-height: 42px;
+  place-items: center;
+  border: 1px solid #eee8f5;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 900;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.alphabet-jump:hover { transform: translateY(-2px); border-color: #bba8f1; }
+.alphabet-jump.is-current { border-color: var(--purple); background: #f3efff; color: var(--purple-dark); }
+.alphabet-jump:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 2px; }
+
 .letter-prompt {
   display: flex;
   min-height: 310px;
@@ -537,6 +578,9 @@ footer {
   .letter-prompt { min-height: 275px; padding: 16px; }
   .letter-answers .answer { min-height: 85px; gap: 5px; }
   .letter-lowercase { font-size: 18px; }
+  .alphabet-navigation { padding: 11px; }
+  .alphabet-letter-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .alphabet-jump { min-height: 39px; border-radius: 10px; font-size: 16px; }
   footer { padding-top: 12px; }
 }
 

@@ -301,6 +301,7 @@ nextButton.addEventListener("click", () => {
     ? savedGame
     : gameTabs[0].dataset.game;
   const alphabetRoundCount = document.querySelector("#alphabet-round-count");
+  const alphabetLetterList = document.querySelector("#alphabet-letter-list");
   const letterPicture = document.querySelector("#letter-picture");
   const letterPhrase = document.querySelector("#letter-phrase");
   const speakButton = document.querySelector("#speak-button");
@@ -556,6 +557,24 @@ nextButton.addEventListener("click", () => {
     cancelLetterSpeech();
     const item = alphabet[alphabetRoundIndex];
     alphabetRoundCount.textContent = `${alphabetRoundIndex + 1} / ${alphabet.length}`;
+    if (alphabetLetterList) {
+      alphabetLetterList.replaceChildren(...alphabet.map((letterItem, index) => {
+        const button = document.createElement("button");
+        button.className = "alphabet-jump";
+        button.type = "button";
+        button.textContent = letterItem.letter;
+        button.setAttribute("aria-label", `Mergi la litera ${letterItem.letter}`);
+        button.setAttribute("aria-current", index === alphabetRoundIndex ? "step" : "false");
+        button.classList.toggle("is-current", index === alphabetRoundIndex);
+        button.addEventListener("click", () => {
+          unlockAudioPlayback();
+          alphabetRoundIndex = index;
+          showAlphabetRound();
+          speakLetter();
+        });
+        return button;
+      }));
+    }
     letterPicture.textContent = item.emoji;
     letterPhrase.textContent = item.phrase;
     speakButton.setAttribute("aria-label", `Ascultă din nou: ${item.phrase}`);
