@@ -256,6 +256,224 @@ nextButton.addEventListener("click", () => {
   showRound();
 });
 
+{
+  const alphabet = [
+    { letter: "A", example: "avion", emoji: "✈️" },
+    { letter: "Ă", example: "măr", emoji: "🍎", phrase: "Ă ca în măr", spoken: "Litera ă, ca în cuvântul măr." },
+    { letter: "Â", example: "cântec", emoji: "🎵", phrase: "Â ca în cântec", spoken: "Litera â, ca în cuvântul cântec." },
+    { letter: "B", example: "balon", emoji: "🎈" },
+    { letter: "C", example: "casă", emoji: "🏠" },
+    { letter: "D", example: "dinozaur", emoji: "🦖" },
+    { letter: "E", example: "elefant", emoji: "🐘" },
+    { letter: "F", example: "fluture", emoji: "🦋" },
+    { letter: "G", example: "girafă", emoji: "🦒" },
+    { letter: "H", example: "haină", emoji: "👕" },
+    { letter: "I", example: "iepuraș", emoji: "🐰" },
+    { letter: "Î", example: "înghețată", emoji: "🍦" },
+    { letter: "J", example: "jucărie", emoji: "🧸" },
+    { letter: "K", example: "kiwi", emoji: "🥝" },
+    { letter: "L", example: "leu", emoji: "🦁" },
+    { letter: "M", example: "măr", emoji: "🍎" },
+    { letter: "N", example: "nor", emoji: "☁️" },
+    { letter: "O", example: "oaie", emoji: "🐑" },
+    { letter: "P", example: "pisică", emoji: "🐱" },
+    { letter: "Q", example: "quasar", emoji: "🌟" },
+    { letter: "R", example: "rață", emoji: "🦆" },
+    { letter: "S", example: "soare", emoji: "☀️" },
+    { letter: "Ș", example: "șarpe", emoji: "🐍" },
+    { letter: "T", example: "tren", emoji: "🚂" },
+    { letter: "Ț", example: "țestoasă", emoji: "🐢" },
+    { letter: "U", example: "urs", emoji: "🐻" },
+    { letter: "V", example: "vulpe", emoji: "🦊" },
+    { letter: "W", example: "weekend", emoji: "📅" },
+    { letter: "X", example: "xilofon", emoji: "🎼" },
+    { letter: "Y", example: "yo-yo", emoji: "🪀" },
+    { letter: "Z", example: "zebră", emoji: "🦓" },
+  ].map((item) => {
+    const phrase = item.phrase || `${item.letter} de la ${item.example[0].toLocaleUpperCase("ro-RO")}${item.example.slice(1)}`;
+    return { ...item, phrase, spoken: item.spoken || `${phrase}.` };
+  });
+
+  const gameTabs = document.querySelectorAll(".game-tab");
+  const gameViews = document.querySelectorAll("section.game");
+  const savedGame = localStorage.getItem("gaseste-obiectul-current-game");
+  const currentGame = Array.from(gameTabs).some((tab) => tab.dataset.game === savedGame)
+    ? savedGame
+    : gameTabs[0].dataset.game;
+  const alphabetRoundCount = document.querySelector("#alphabet-round-count");
+  const letterPicture = document.querySelector("#letter-picture");
+  const letterPhrase = document.querySelector("#letter-phrase");
+  const speakButton = document.querySelector("#speak-button");
+  const letterAnswers = document.querySelector("#letter-answers");
+  const alphabetFeedback = document.querySelector("#alphabet-feedback");
+  const alphabetFeedbackIcon = document.querySelector("#alphabet-feedback-icon");
+  const alphabetFeedbackText = document.querySelector("#alphabet-feedback-text");
+  const alphabetNextButton = document.querySelector("#alphabet-next-button");
+
+  let alphabetRoundIndex = 0;
+  let alphabetSolved = false;
+  let speechRequestId = 0;
+  const onlineSpeech = new Audio();
+  onlineSpeech.preload = "none";
+
+  gameTabs.forEach((tab) => {
+    const isActive = tab.dataset.game === currentGame;
+    tab.classList.toggle("is-active", isActive);
+    tab.setAttribute("aria-pressed", String(isActive));
+  });
+  gameViews.forEach((view) => {
+    view.hidden = view.id !== currentGame;
+  });
+  localStorage.setItem("gaseste-obiectul-current-game", currentGame);
+
+  function cancelLetterSpeech() {
+    speechRequestId += 1;
+    onlineSpeech.pause();
+    onlineSpeech.removeAttribute("src");
+    onlineSpeech.load();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  function speakLetter() {
+    const item = alphabet[alphabetRoundIndex];
+    const speech = window.speechSynthesis;
+    const romanianVoice = speech?.getVoices()
+      .find((voice) => /^ro(?:-|$)/i.test(voice.lang));
+    cancelLetterSpeech();
+    const requestId = speechRequestId;
+
+    if (romanianVoice && "SpeechSynthesisUtterance" in window) {
+      const utterance = new SpeechSynthesisUtterance(item.spoken);
+      utterance.lang = "ro-RO";
+      utterance.voice = romanianVoice;
+      utterance.rate = 0.76;
+      utterance.pitch = 1;
+      utterance.volume = 1;
+      utterance.onerror = () => {
+        if (requestId === speechRequestId) showSpeechError();
+      };
+      speech.speak(utterance);
+      return;
+    }
+
+    alphabetFeedback.className = "feedback";
+    alphabetFeedbackIcon.textContent = "⏳";
+    alphabetFeedbackText.textContent = "Se pregătește pronunțarea în limba română…";
+    onlineSpeech.onplaying = () => {
+      if (requestId !== speechRequestId) return;
+      alphabetFeedbackIcon.textContent = "🔊";
+      alphabetFeedbackText.textContent = "Ascultă cuvântul!";
+    };
+    onlineSpeech.onerror = () => {
+      if (requestId === speechRequestId) showSpeechError();
+    };
+    onlineSpeech.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ro&q=${encodeURIComponent(item.spoken)}`;
+    onlineSpeech.play().catch(() => {
+      if (requestId === speechRequestId) showSpeechError();
+    });
+  }
+
+  function showSpeechError() {
+    alphabetFeedback.className = "feedback wrong";
+    alphabetFeedbackIcon.textContent = "🔤";
+    alphabetFeedbackText.textContent = "Nu s-a putut reda vocea română. Verifică internetul și încearcă din nou.";
+  }
+
+  function showAlphabetRound() {
+    cancelLetterSpeech();
+    const item = alphabet[alphabetRoundIndex];
+    alphabetRoundCount.textContent = `${alphabetRoundIndex + 1} / ${alphabet.length}`;
+    letterPicture.textContent = item.emoji;
+    letterPhrase.textContent = item.phrase;
+    speakButton.setAttribute("aria-label", `Ascultă din nou: ${item.phrase}`);
+    alphabetSolved = false;
+    alphabetFeedback.className = "feedback";
+    alphabetFeedbackIcon.textContent = "👂";
+    alphabetFeedbackText.textContent = "Ce literă se potrivește?";
+    alphabetNextButton.hidden = true;
+
+    const distractors = alphabet
+      .filter((choice) => choice.letter !== item.letter)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 2);
+    const choices = [item, ...distractors].sort(() => Math.random() - 0.5);
+
+    letterAnswers.replaceChildren(...choices.map((choice) => {
+      const button = document.createElement("button");
+      button.className = "answer";
+      button.type = "button";
+      button.setAttribute("aria-label", `Litera ${choice.letter}`);
+      button.innerHTML = `<span class="letter-option">${choice.letter}</span><span class="letter-lowercase">${choice.letter.toLocaleLowerCase("ro-RO")}</span>`;
+      button.addEventListener("click", () => chooseLetter(button, choice.letter));
+      return button;
+    }));
+  }
+
+  function chooseLetter(button, letter) {
+    if (alphabetSolved) return;
+    const item = alphabet[alphabetRoundIndex];
+    if (letter !== item.letter) {
+      button.classList.add("selected-wrong");
+      alphabetFeedback.className = "feedback wrong";
+      alphabetFeedbackIcon.textContent = "🌱";
+      alphabetFeedbackText.textContent = "Mai încearcă! Ascultă din nou dacă vrei.";
+      playTone(260, 0.2);
+      window.setTimeout(() => button.classList.remove("selected-wrong"), 420);
+      return;
+    }
+
+    alphabetSolved = true;
+    score += 1;
+    scoreElement.textContent = score;
+    button.classList.add("selected-correct");
+    alphabetFeedback.className = "feedback correct";
+    alphabetFeedbackIcon.textContent = "🎉";
+    alphabetFeedbackText.textContent = `Bravo! Ai găsit litera ${item.letter}!`;
+    alphabetNextButton.hidden = false;
+    alphabetNextButton.innerHTML = alphabetRoundIndex === alphabet.length - 1
+      ? 'Ai terminat alfabetul! Reia jocul <span aria-hidden="true">↻</span>'
+      : 'Următoarea literă <span aria-hidden="true">→</span>';
+    letterAnswers.querySelectorAll(".answer").forEach((answerButton) => {
+      answerButton.disabled = true;
+      if (answerButton !== button) answerButton.classList.add("muted");
+    });
+    playTone(660, 0.18);
+    window.setTimeout(() => playTone(880, 0.22), 110);
+    celebrate();
+  }
+
+  gameTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      localStorage.setItem("gaseste-obiectul-current-game", tab.dataset.game);
+      gameTabs.forEach((gameTab) => {
+        const isActive = gameTab === tab;
+        gameTab.classList.toggle("is-active", isActive);
+        gameTab.setAttribute("aria-pressed", String(isActive));
+      });
+      gameViews.forEach((view) => {
+        view.hidden = view.id !== tab.dataset.game;
+      });
+      if (tab.dataset.game === "alphabet-game") {
+        speakLetter();
+      } else {
+        cancelLetterSpeech();
+      }
+    });
+  });
+
+  speakButton.addEventListener("click", speakLetter);
+  alphabetNextButton.addEventListener("click", () => {
+    alphabetRoundIndex = (alphabetRoundIndex + 1) % alphabet.length;
+    if (alphabetRoundIndex === 0) score = 0;
+    scoreElement.textContent = score;
+    showAlphabetRound();
+    speakLetter();
+  });
+
+  showAlphabetRound();
+  if (currentGame === "alphabet-game") speakLetter();
+}
+
 soundToggle.addEventListener("click", () => {
   soundEnabled = !soundEnabled;
   soundIcon.textContent = soundEnabled ? "🔊" : "🔈";

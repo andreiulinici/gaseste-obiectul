@@ -28,7 +28,12 @@
         </div>
       </header>
 
-      <section class="game" aria-labelledby="game-title">
+      <nav class="game-nav" aria-label="Alege un joc">
+        <button class="game-tab is-active" type="button" data-game="puzzle-game" aria-pressed="true">🧩 Ghicește obiectul</button>
+        <button class="game-tab" type="button" data-game="alphabet-game" aria-pressed="false">🔤 Învață alfabetul</button>
+      </nav>
+
+      <section class="game" id="puzzle-game" aria-labelledby="game-title">
         <div class="intro">
           <div class="eyebrow"><span aria-hidden="true">🧩</span> Un joc mic pentru exploratori mari</div>
           <h1 id="game-title">Ghicește ce se <span>ascunde!</span></h1>
@@ -67,6 +72,35 @@
         </div>
 
         <div class="helper"><span aria-hidden="true">💡</span> Poți apăsa de mai multe ori ca să vezi mai mult!</div>
+      </section>
+
+      <section class="game alphabet-game" id="alphabet-game" aria-labelledby="alphabet-title" hidden>
+        <div class="intro">
+          <div class="eyebrow"><span aria-hidden="true">🔤</span> Un joc cu litere pentru cei mici</div>
+          <h1 id="alphabet-title">Hai să învățăm <span>alfabetul!</span></h1>
+          <p>Ascultă cuvântul și găsește litera potrivită.</p>
+        </div>
+
+        <div class="game-card alphabet-card">
+          <div class="round-info">
+            <span class="round-label">ASCULTĂ ȘI ALEGE LITERA</span>
+            <span class="round-count" id="alphabet-round-count">1 / 31</span>
+          </div>
+          <div class="letter-prompt" aria-live="polite">
+            <div class="letter-picture" id="letter-picture" aria-hidden="true">✈️</div>
+            <p class="letter-phrase" id="letter-phrase">A de la Avion</p>
+            <button class="speak-button" id="speak-button" type="button" aria-label="Ascultă din nou: A de la Avion">
+              <span aria-hidden="true">🔊</span> Ascultă din nou
+            </button>
+          </div>
+          <div class="feedback" id="alphabet-feedback" aria-live="polite">
+            <span class="feedback-icon" id="alphabet-feedback-icon" aria-hidden="true">👂</span>
+            <span id="alphabet-feedback-text">Ce literă auzi la început?</span>
+          </div>
+          <div class="answers letter-answers" id="letter-answers" aria-label="Alege litera"></div>
+          <button class="next-button" id="alphabet-next-button" type="button" hidden>Următoarea literă <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="helper"><span aria-hidden="true">💡</span> Poți asculta cuvântul de câte ori dorești. Greșelile fac parte din învățare!</div>
       </section>
 
       <footer>Cu fiecare ghicitoare, descoperi ceva nou <span aria-hidden="true">💛</span></footer>
