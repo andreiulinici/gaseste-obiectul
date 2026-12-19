@@ -335,7 +335,16 @@ nextButton.addEventListener("click", () => {
   localStorage.setItem("gaseste-obiectul-current-game", currentGame);
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+    let activeController = navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      const newController = navigator.serviceWorker.controller;
+      if (activeController && newController !== activeController) {
+        window.location.reload();
+      }
+      activeController = newController;
+    }, { once: true });
+
+    navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" }).catch((error) => {
       console.error("Nu s-a putut pregăti jocul pentru folosire offline.", error);
     });
   }
@@ -459,8 +468,8 @@ nextButton.addEventListener("click", () => {
       utterance.rate = 0.76;
       utterance.pitch = 1;
       utterance.volume = 1;
-      utterance.onerror = () => {
-        if (requestId === speechRequestId) showSpeechError();
+      utterance.onerror = (event) => {
+        if (requestId === speechRequestId) showSpeechError(new Error(`Vocea dispozitivului: ${event.error}.`));
       };
       speech.speak(utterance);
       return;
@@ -487,18 +496,27 @@ nextButton.addEventListener("click", () => {
         if (activeAudioUrl === audioUrl) activeAudioUrl = undefined;
       };
       onlineSpeech.onerror = () => {
-        if (requestId === speechRequestId) showSpeechError();
+        if (requestId === speechRequestId) {
+          const audioErrorMessages = {
+            1: "redarea a fost întreruptă",
+            2: "nu s-a putut citi datele audio",
+            3: "nu s-a putut decoda sunetul",
+            4: "format audio incompatibil",
+          };
+          showSpeechError(new Error(audioErrorMessages[onlineSpeech.error?.code] || "eroare audio necunoscută"));
+        }
       };
       return onlineSpeech.play();
-    }).catch(() => {
-      if (requestId === speechRequestId) showSpeechError();
+    }).catch((error) => {
+      if (requestId === speechRequestId) showSpeechError(error);
     });
   }
 
-  function showSpeechError() {
+  function showSpeechError(error) {
+    const reason = error instanceof Error ? error.message : String(error || "eroare necunoscută");
     alphabetFeedback.className = "feedback wrong";
     alphabetFeedbackIcon.textContent = "🔤";
-    alphabetFeedbackText.textContent = "Nu s-a putut pregăti vocea română. Verifică internetul sau spațiul disponibil și încearcă din nou.";
+    alphabetFeedbackText.textContent = `Nu s-a putut pregăti vocea română: ${reason}. Verifică internetul sau spațiul disponibil și încearcă din nou.`;
   }
 
   function showAlphabetRound() {

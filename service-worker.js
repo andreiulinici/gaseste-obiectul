@@ -1,5 +1,5 @@
-const CACHE_NAME = "gaseste-obiectul-app-shell-v2";
-const PIPER_CACHE_NAME = "gaseste-obiectul-piper-assets-v2";
+const CACHE_NAME = "gaseste-obiectul-app-shell-v3";
+const PIPER_CACHE_NAME = "gaseste-obiectul-piper-assets-v3";
 const APP_FILES = ["./", "./index.html", "./style.css", "./script.js"];
 
 function shouldCachePiperAsset(url) {
