@@ -2,12 +2,15 @@
 <html lang="ro">
   <head>
     <meta charset="UTF-8" />
+    <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fff9ee" />
     <title>Ghicește ce se ascunde!</title>
     <script type="importmap">
       {
         "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
           "@mintplex-labs/piper-tts-web": "https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/dist/piper-tts-web.js",
           "onnxruntime-web": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.min.js",
           "onnxruntime-web/wasm": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.wasm.min.js",
@@ -19,6 +22,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="car-game.css" />
   </head>
   <body>
     <main class="app">
@@ -42,6 +46,7 @@
         <button class="game-tab is-active" type="button" data-game="puzzle-game" aria-pressed="true">🧩 Ghicește obiectul</button>
         <button class="game-tab" type="button" data-game="search-game" aria-pressed="false">🔎 Găsește obiectul</button>
         <button class="game-tab" type="button" data-game="alphabet-game" aria-pressed="false">🔤 Învață alfabetul</button>
+        <button class="game-tab" type="button" data-game="car-game-pro" aria-pressed="false">🏎️ Condus Pro</button>
       </nav>
 
       <section class="game" id="puzzle-game" aria-labelledby="game-title">
@@ -148,6 +153,55 @@
           <button class="offline-retry" id="offline-retry" type="button" hidden>Încearcă din nou</button>
         </div>
         <div class="helper"><span aria-hidden="true">💡</span> Poți asculta cuvântul de câte ori dorești. Greșelile fac parte din învățare!</div>
+      </section>
+
+      <section class="game car-game" id="car-game-pro" aria-labelledby="car-game-title" hidden>
+        <div class="car-game-heading">
+          <div>
+            <div class="eyebrow"><span aria-hidden="true">✦</span> DRUMUL TE CHEAMĂ · COUPÉ ÎN STILUL 911</div>
+            <h1 id="car-game-title">Simte <span>drumul.</span></h1>
+            <p>Accelerezi automat. Tu alegi direcția.</p>
+          </div>
+          <button class="route-button" id="car-route-button" type="button" aria-label="Alege un alt peisaj">
+            <span aria-hidden="true">⟳</span> Rută nouă
+          </button>
+        </div>
+
+        <div class="drive-shell">
+          <div class="drive-hud" aria-label="Statistici de condus">
+            <div class="drive-stat"><span>VITEZĂ</span><strong id="car-speed">108 <small>KM/H</small></strong></div>
+            <div class="drive-stat"><span>DISTANȚĂ</span><strong id="car-distance">0.00 <small>KM</small></strong></div>
+            <div class="drive-stat"><span>RECORD</span><strong id="car-best">0.00 <small>KM</small></strong></div>
+          </div>
+          <div class="drive-viewport" id="drive-viewport">
+            <canvas id="drive-canvas" aria-label="Joc 3D de condus pe autostradă"></canvas>
+            <div class="drive-topline">
+              <span class="route-location"><i aria-hidden="true"></i><span id="car-biome">PAS ALPIN</span></span>
+              <div class="drive-actions">
+                <button class="view-toggle" id="car-view-toggle" type="button" aria-label="Schimbă perspectiva" aria-pressed="false">◎ <span>CAMERĂ DIN SPATE</span></button>
+                <button class="fullscreen-toggle" id="car-fullscreen-toggle" type="button" aria-label="Activează ecranul complet" aria-pressed="false" title="Activează ecranul complet">⛶</button>
+              </div>
+            </div>
+            <div class="drive-message" id="car-message">
+              <span class="message-kicker">DRUMUL E AL TĂU</span>
+              <strong id="car-message-title">Ia-o pe drumul lung.</strong>
+              <span id="car-message-copy">O nouă destinație te așteaptă.</span>
+              <button class="drive-start" id="car-start-button" type="button">Pornește la drum <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="drive-controls" aria-label="Comenzi de direcție">
+              <button class="steer-button steer-left" type="button" data-steer="left" aria-label="Virează la stânga">←</button>
+              <span class="steer-hint">VIREAZĂ</span>
+              <button class="steer-button steer-right" type="button" data-steer="right" aria-label="Virează la dreapta">→</button>
+            </div>
+          </div>
+          <div class="drive-footer">
+            <span><kbd>←</kbd><kbd>→</kbd> sau <kbd>A</kbd><kbd>D</kbd> pentru a vira</span>
+            <span>Evită traficul. Bucură-te de drum.</span>
+            <button class="pause-button" id="car-pause-button" type="button" aria-label="Pauzează cursa" hidden>Ⅱ</button>
+          </div>
+          <p class="car-game-status" id="car-game-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="car-game-note"><span aria-hidden="true">✧</span> Cinci peisaje mereu noi. Un drum de neuitat.</div>
       </section>
 
       <footer>Cu fiecare ghicitoare, descoperi ceva nou <span aria-hidden="true">💛</span></footer>

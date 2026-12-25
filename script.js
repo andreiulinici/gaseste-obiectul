@@ -414,10 +414,16 @@ nextButton.addEventListener("click", () => {
 
   const gameTabs = document.querySelectorAll(".game-tab");
   const gameViews = document.querySelectorAll("section.game");
+  const appFooter = document.querySelector("footer");
   const savedGame = localStorage.getItem("gaseste-obiectul-current-game");
-  const currentGame = Array.from(gameTabs).some((tab) => tab.dataset.game === savedGame)
+  const pathGame = location.pathname.replace(/\/+$/, "").endsWith("/car-game-pro") ? "car-game-pro" : null;
+  const currentGame = pathGame || (Array.from(gameTabs).some((tab) => tab.dataset.game === savedGame)
     ? savedGame
-    : gameTabs[0].dataset.game;
+    : gameTabs[0].dataset.game);
+  if (location.protocol !== "file:"
+    && !Array.from(gameTabs).some((tab) => tab.dataset.game === history.state?.game)) {
+    history.replaceState({ game: currentGame }, "", location.href);
+  }
   const alphabetRoundCount = document.querySelector("#alphabet-round-count");
   const alphabetLetterList = document.querySelector("#alphabet-letter-list");
   const letterPicture = document.querySelector("#letter-picture");
@@ -441,6 +447,7 @@ nextButton.addEventListener("click", () => {
   let piperSessionPromise;
   let piperWarmupPromise;
   const piperVoiceId = "ro_RO-mihai-medium";
+  let carGamePromise;
 
   gameTabs.forEach((tab) => {
     const isActive = tab.dataset.game === currentGame;
@@ -450,6 +457,7 @@ nextButton.addEventListener("click", () => {
   gameViews.forEach((view) => {
     view.hidden = view.id !== currentGame;
   });
+  appFooter.hidden = currentGame === "car-game-pro";
   localStorage.setItem("gaseste-obiectul-current-game", currentGame);
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
@@ -490,6 +498,51 @@ nextButton.addEventListener("click", () => {
     activeAudioSource?.stop();
     activeAudioSource = undefined;
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  function loadCarGame() {
+    if (carGamePromise) return;
+    carGamePromise = import("./car-game.js")
+      .then(({ mountCarGame }) => mountCarGame())
+      .catch((error) => {
+        console.error("Jocul de condus 3D nu a putut fi pornit.", error);
+        const status = document.querySelector("#car-game-status");
+        if (status && !status.textContent) {
+          status.textContent = "Jocul 3D nu a putut porni. Verifică conexiunea și încearcă din nou.";
+        }
+        carGamePromise = undefined;
+      });
+  }
+
+  function selectGame(game) {
+    const selectedTab = Array.from(gameTabs).find((tab) => tab.dataset.game === game);
+    if (!selectedTab) return;
+    localStorage.setItem("gaseste-obiectul-current-game", game);
+    gameTabs.forEach((tab) => {
+      const isActive = tab === selectedTab;
+      tab.classList.toggle("is-active", isActive);
+      tab.setAttribute("aria-pressed", String(isActive));
+    });
+    gameViews.forEach((view) => {
+      view.hidden = view.id !== game;
+    });
+    appFooter.hidden = game === "car-game-pro";
+
+    if (game === "car-game-pro") loadCarGame();
+    if (game === "alphabet-game") {
+      prepareOfflineVoice();
+      unlockAudioPlayback();
+      speakLetter();
+    } else {
+      cancelLetterSpeech();
+    }
+  }
+
+  function updateGameRoute(game) {
+    if (location.protocol === "file:") return;
+    const path = game === "car-game-pro" ? "/car-game-pro" : "/";
+    if (location.pathname !== path) history.pushState({ game }, "", path);
+    else history.replaceState({ game }, "", location.href);
   }
 
   async function waitForServiceWorkerControl() {
@@ -754,23 +807,17 @@ nextButton.addEventListener("click", () => {
 
   gameTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
-      localStorage.setItem("gaseste-obiectul-current-game", tab.dataset.game);
-      gameTabs.forEach((gameTab) => {
-        const isActive = gameTab === tab;
-        gameTab.classList.toggle("is-active", isActive);
-        gameTab.setAttribute("aria-pressed", String(isActive));
-      });
-      gameViews.forEach((view) => {
-        view.hidden = view.id !== tab.dataset.game;
-      });
-      if (tab.dataset.game === "alphabet-game") {
-        prepareOfflineVoice();
-        unlockAudioPlayback();
-        speakLetter();
-      } else {
-        cancelLetterSpeech();
-      }
+      selectGame(tab.dataset.game);
+      updateGameRoute(tab.dataset.game);
     });
+  });
+  window.addEventListener("popstate", () => {
+    const route = location.pathname.replace(/\/+$/, "").endsWith("/car-game-pro") ? "car-game-pro" : null;
+    const historyGame = history.state?.game;
+    const game = route || (Array.from(gameTabs).some((tab) => tab.dataset.game === historyGame)
+      ? historyGame
+      : gameTabs[0].dataset.game);
+    selectGame(game);
   });
 
   speakButton.addEventListener("click", () => {
@@ -790,6 +837,9 @@ nextButton.addEventListener("click", () => {
   showAlphabetRound();
   if (currentGame === "alphabet-game") {
     prepareOfflineVoice();
+  }
+  if (currentGame === "car-game-pro") {
+    loadCarGame();
   }
 }
 
