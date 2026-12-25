@@ -39,7 +39,9 @@ export async function mountCarGame() {
   const viewButton = document.querySelector("#car-view-toggle");
   const fullscreenButton = document.querySelector("#car-fullscreen-toggle");
   const routeButton = document.querySelector("#car-route-button");
+  const steeringModeButton = document.querySelector("#car-steering-mode");
   const touchButtons = view.querySelectorAll("[data-steer]");
+  const steerHint = view.querySelector(".steer-hint");
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(66, 1, 0.1, 650);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -167,6 +169,10 @@ export async function mountCarGame() {
   let gameRunning = false;
   let gamePaused = false;
   let firstPerson = false;
+  let steeringMode = "touch";
+  let tiltNeutral = null;
+  let tiltTarget = 0;
+  let tiltInput = 0;
   let animationFrame = 0;
   let disposed = false;
   let lastFrame = performance.now();
@@ -935,7 +941,91 @@ export async function mountCarGame() {
     if (pressedKeys.has("ArrowLeft") || pressedKeys.has("a") || pressedKeys.has("A")) direction -= 1;
     if (pressedKeys.has("ArrowRight") || pressedKeys.has("d") || pressedKeys.has("D")) direction += 1;
     for (const value of pointerDirections.values()) direction += value;
+    if (steeringMode === "tilt") direction += tiltInput;
     return Math.max(-1, Math.min(1, direction));
+  }
+
+  function onDeviceOrientation(event) {
+    if (!Number.isFinite(event.gamma)) {
+      steeringMode = "touch";
+      window.removeEventListener("deviceorientation", onDeviceOrientation);
+      steeringModeButton.setAttribute("aria-pressed", "false");
+      steeringModeButton.setAttribute("aria-label", "Activează virarea prin înclinarea telefonului");
+      steeringModeButton.innerHTML = "↔ <span>TACTILĂ</span>";
+      view.classList.remove("is-tilt-steering");
+      steerHint.textContent = "VIREAZĂ";
+      tiltTarget = 0;
+      tiltInput = 0;
+      tiltNeutral = null;
+      status.textContent = "Senzorul de orientare nu transmite date. Poți vira folosind butoanele tactile.";
+      return;
+    }
+    if (tiltNeutral === null) {
+      tiltNeutral = event.gamma;
+      steerHint.textContent = "ÎNCLINĂ STÂNGA / DREAPTA";
+      status.textContent = "Înclină ușor telefonul spre stânga sau dreapta ca să virezi.";
+      return;
+    }
+    const angle = event.gamma - tiltNeutral;
+    const deadZone = 3;
+    tiltTarget = Math.sign(angle) * Math.min(Math.max(Math.abs(angle) - deadZone, 0) / 22, 1);
+  }
+
+  function setTouchSteering() {
+    steeringMode = "touch";
+    window.removeEventListener("deviceorientation", onDeviceOrientation);
+    tiltNeutral = null;
+    tiltTarget = 0;
+    tiltInput = 0;
+    pointerDirections.clear();
+    touchButtons.forEach((button) => button.classList.remove("is-pressed"));
+    view.classList.remove("is-tilt-steering");
+    steeringModeButton.setAttribute("aria-pressed", "false");
+    steeringModeButton.setAttribute("aria-label", "Activează virarea prin înclinarea telefonului");
+    steeringModeButton.innerHTML = "↔ <span>TACTILĂ</span>";
+    steerHint.textContent = "VIREAZĂ";
+    status.textContent = "";
+  }
+
+  async function toggleSteeringMode() {
+    if (steeringMode === "tilt") {
+      setTouchSteering();
+      return;
+    }
+    const orientation = window.DeviceOrientationEvent;
+    if (!orientation) {
+      status.textContent = "Telefonul sau browserul nu oferă senzor de orientare. Folosește butoanele tactile.";
+      return;
+    }
+
+    steeringModeButton.disabled = true;
+    try {
+      if (typeof orientation.requestPermission === "function") {
+        const permission = await orientation.requestPermission();
+        if (permission !== "granted") {
+          status.textContent = "Accesul la senzorul de orientare a fost refuzat. Poți folosi butoanele tactile.";
+          return;
+        }
+      }
+      steeringMode = "tilt";
+      tiltNeutral = null;
+      tiltTarget = 0;
+      tiltInput = 0;
+      pointerDirections.clear();
+      touchButtons.forEach((button) => button.classList.remove("is-pressed"));
+      view.classList.add("is-tilt-steering");
+      steeringModeButton.setAttribute("aria-pressed", "true");
+      steeringModeButton.setAttribute("aria-label", "Revino la virarea tactilă");
+      steeringModeButton.innerHTML = "↔ <span>ÎNCLINARE</span>";
+      steerHint.textContent = "ȚINE TELEFONUL DREPT";
+      status.textContent = "Ține telefonul drept pentru calibrare.";
+      window.addEventListener("deviceorientation", onDeviceOrientation);
+    } catch (error) {
+      console.error("Nu s-a putut activa senzorul de orientare.", error);
+      status.textContent = "Nu s-a putut activa senzorul de orientare. Verifică permisiunile telefonului.";
+    } finally {
+      steeringModeButton.disabled = false;
+    }
   }
 
   function onKeyDown(event) {
@@ -979,6 +1069,7 @@ export async function mountCarGame() {
     button.addEventListener("lostpointercapture", release);
   });
 
+  steeringModeButton.addEventListener("click", toggleSteeringMode);
   startButton.addEventListener("click", beginDrive);
   pauseButton.addEventListener("click", togglePause);
   viewButton.addEventListener("click", toggleView);
@@ -992,6 +1083,12 @@ export async function mountCarGame() {
     pressedKeys.clear();
     pointerDirections.clear();
     touchButtons.forEach((button) => button.classList.remove("is-pressed"));
+    if (steeringMode === "tilt") {
+      tiltNeutral = null;
+      tiltTarget = 0;
+      tiltInput = 0;
+      steerHint.textContent = "ȚINE TELEFONUL DREPT";
+    }
   });
 
   function resize() {
@@ -1024,6 +1121,7 @@ export async function mountCarGame() {
     animationFrame = window.requestAnimationFrame(animate);
     const dt = Math.min((now - lastFrame) / 1000, 0.05);
     lastFrame = now;
+    tiltInput += (tiltTarget - tiltInput) * Math.min(dt * 8, 1);
 
     if (gameRunning && !gamePaused) {
       elapsed += dt;
@@ -1111,6 +1209,7 @@ export async function mountCarGame() {
     fullscreenButton.removeEventListener("click", toggleFullscreen);
     document.removeEventListener("fullscreenchange", updateFullscreenButton);
     document.removeEventListener("webkitfullscreenchange", updateFullscreenButton);
+    window.removeEventListener("deviceorientation", onDeviceOrientation);
     renderer.dispose();
     roadTexture?.dispose();
   };

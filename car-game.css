@@ -254,6 +254,27 @@
   font: inherit;
 }
 
+.steering-mode-toggle {
+  display: none;
+  min-height: 31px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid #e8e0d3;
+  border-radius: 9px;
+  background: #fff;
+  color: #625a4f;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.steering-mode-toggle[aria-pressed="true"] { border-color: #c7a574; background: #f4ead9; color: #75552e; }
+.steering-mode-toggle:disabled { opacity: .6; cursor: wait; }
+.steering-mode-toggle:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 3px; }
+.drive-viewport.is-tilt-steering .steer-button { visibility: hidden; pointer-events: none; }
+
 .pause-button {
   display: grid;
   width: 30px;
@@ -343,6 +364,11 @@
   .drive-shell:fullscreen .drive-footer, .drive-shell.is-fullscreen .drive-footer {
     padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px));
   }
+}
+
+@media (max-width: 760px), (pointer: coarse) and (hover: none) {
+  .steering-mode-toggle { display: inline-flex; }
+  .drive-footer > span { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
