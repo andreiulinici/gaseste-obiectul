@@ -40,6 +40,7 @@
 
       <nav class="game-nav" aria-label="Alege un joc">
         <button class="game-tab is-active" type="button" data-game="puzzle-game" aria-pressed="true">🧩 Ghicește obiectul</button>
+        <button class="game-tab" type="button" data-game="search-game" aria-pressed="false">🔎 Găsește obiectul</button>
         <button class="game-tab" type="button" data-game="alphabet-game" aria-pressed="false">🔤 Învață alfabetul</button>
       </nav>
 
@@ -82,6 +83,34 @@
         </div>
 
         <div class="helper"><span aria-hidden="true">💡</span> Poți apăsa de mai multe ori ca să vezi mai mult!</div>
+      </section>
+
+      <section class="game search-game" id="search-game" aria-labelledby="search-title" hidden>
+        <div class="intro">
+          <div class="eyebrow"><span aria-hidden="true">🔎</span> O aventură printre multe obiecte</div>
+          <h1 id="search-title">Găsește <span>obiectul!</span></h1>
+          <p>Privește cu atenție și găsește obiectul ascuns în scenă.</p>
+        </div>
+
+        <div class="game-card search-card">
+          <div class="round-info">
+            <span class="round-label" id="search-scene-name">O SCENĂ NOUĂ</span>
+            <span class="round-count">44 de obiecte</span>
+          </div>
+          <div class="search-target" aria-live="polite">
+            <span>Găsește:</span>
+            <span class="search-target-object" id="search-target-object" aria-hidden="true">🍓</span>
+            <strong id="search-target-name">Căpșună</strong>
+          </div>
+          <p class="search-scene-hint" id="search-scene-hint"></p>
+          <div class="search-grid" id="search-grid" role="group" aria-label="Obiecte din scenă"></div>
+          <div class="feedback" id="search-feedback" aria-live="polite">
+            <span class="feedback-icon" id="search-feedback-icon" aria-hidden="true">👀</span>
+            <span id="search-feedback-text">Unde se ascunde?</span>
+          </div>
+          <button class="next-button" id="search-next-button" type="button" hidden>Scenă nouă <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="helper"><span aria-hidden="true">💡</span> Fiecare scenă amestecă obiectele într-un loc nou!</div>
       </section>
 
       <section class="game alphabet-game" id="alphabet-game" aria-labelledby="alphabet-title" hidden>

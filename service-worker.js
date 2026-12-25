@@ -1,4 +1,4 @@
-const CACHE_NAME = "gaseste-obiectul-app-shell-v4";
+const CACHE_NAME = "gaseste-obiectul-app-shell-v5";
 const PIPER_CACHE_NAME = "gaseste-obiectul-piper-assets-v4";
 const APP_FILES = ["./", "./index.html", "./style.css", "./script.js"];
 

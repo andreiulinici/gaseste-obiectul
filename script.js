@@ -248,6 +248,124 @@ function celebrate() {
   }
 }
 
+{
+  const scenes = [
+    {
+      name: "GRĂDINA CU FLORI",
+      hint: "Printre flori, insecte și prieteni mici.",
+      color: "#eaf5df",
+      targets: [["🍓", "Căpșună"], ["🐞", "Buburuză"], ["🌷", "Floare"], ["🐝", "Albinuță"], ["🐰", "Iepuraș"], ["🥕", "Morcov"], ["🦋", "Fluture"], ["🐌", "Melc"]],
+      objects: ["🌷", "🌼", "🌻", "🌹", "🌸", "🌺", "🍀", "🌿", "🌱", "🍃", "🌳", "🐝", "🐞", "🦋", "🐌", "🐛", "🐜", "🐸", "🐰", "🐦", "🥕", "🍎"],
+    },
+    {
+      name: "PE PLAJĂ",
+      hint: "Caută printre scoici și vietățile mării.",
+      color: "#e2f5fa",
+      targets: [["🐚", "Scoică"], ["🦀", "Crab"], ["🐙", "Caracatiță"], ["🐬", "Delfin"], ["🐟", "Pește"], ["🐳", "Balenă"], ["🦈", "Rechin"], ["⛵", "Barcă"]],
+      objects: ["🐚", "🦀", "🐙", "🐟", "🐠", "🐡", "🐬", "🐳", "🦈", "🪼", "🪸", "🌊", "🏖️", "☀️", "🪣", "🩴", "🦆", "🪁", "🦭", "🐢", "⛵", "🪸"],
+    },
+    {
+      name: "PICNIC ÎN PARC",
+      hint: "Printre bunătăți, jucării și lucruri de picnic.",
+      color: "#fff2dc",
+      targets: [["🍎", "Măr"], ["🍌", "Banană"], ["🍉", "Pepene"], ["🍪", "Biscuit"], ["🧸", "Ursuleț"], ["⚽", "Minge"], ["🎈", "Balon"], ["🍕", "Pizza"]],
+      objects: ["🍎", "🍌", "🍉", "🍓", "🍊", "🍇", "🍪", "🧁", "🍕", "🥪", "🧺", "🧸", "⚽", "🎈", "🪁", "🌳", "🌼", "🐶", "🐜", "🧃", "🥕", "🧀"],
+    },
+    {
+      name: "CAMERA CU JUCĂRII",
+      hint: "O mulțime de jucării s-au amestecat prin cameră.",
+      color: "#f2eaff",
+      targets: [["🧸", "Ursuleț"], ["🎈", "Balon"], ["🪁", "Zmeu"], ["🪆", "Păpușă"], ["🧱", "Cuburi"], ["⚽", "Minge"], ["📕", "Carte"], ["🚂", "Tren"]],
+      objects: ["🧸", "🎈", "🪁", "🪆", "🧱", "⚽", "🏀", "🪀", "🧩", "🚂", "🚗", "🚌", "📕", "✏️", "🎨", "🪇", "🪅", "🎲", "🐻", "🐱", "🧃", "⭐"],
+    },
+    {
+      name: "ZI AGITATĂ ÎN ORAȘ",
+      hint: "Privește printre clădiri, vehicule și trecători.",
+      color: "#e9f0ff",
+      targets: [["🚗", "Mașină"], ["🚌", "Autobuz"], ["🚂", "Tren"], ["✈️", "Avion"], ["🏠", "Casă"], ["🕒", "Ceas"], ["🔑", "Cheie"], ["☂️", "Umbrelă"]],
+      objects: ["🚗", "🚕", "🚙", "🚌", "🚎", "🚲", "🚂", "🚚", "🚜", "✈️", "🚦", "🏠", "🏢", "🏪", "🌳", "🚶", "🛴", "🛹", "☂️", "🐈", "🕒", "🔑"],
+    },
+  ];
+  const targetObject = document.querySelector("#search-target-object");
+  const targetName = document.querySelector("#search-target-name");
+  const sceneName = document.querySelector("#search-scene-name");
+  const sceneHint = document.querySelector("#search-scene-hint");
+  const searchGrid = document.querySelector("#search-grid");
+  const searchFeedback = document.querySelector("#search-feedback");
+  const searchFeedbackIcon = document.querySelector("#search-feedback-icon");
+  const searchFeedbackText = document.querySelector("#search-feedback-text");
+  const searchNextButton = document.querySelector("#search-next-button");
+  let previousScene = sessionStorage.getItem("gaseste-obiectul-search-scene");
+  let previousTarget = sessionStorage.getItem("gaseste-obiectul-search-target");
+
+  function startSearchRound() {
+    const availableScenes = scenes.filter((scene) => scene.name !== previousScene);
+    const scene = availableScenes[Math.floor(Math.random() * availableScenes.length)] || scenes[0];
+    const availableTargets = scene.targets.filter((target) => target[0] !== previousTarget);
+    const target = availableTargets[Math.floor(Math.random() * availableTargets.length)] || scene.targets[0];
+    const objects = Array.from({ length: 43 }, () => {
+      const choices = scene.objects.filter((emoji) => emoji !== target[0]);
+      return choices[Math.floor(Math.random() * choices.length)];
+    });
+    objects.push(target[0]);
+    for (let index = objects.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [objects[index], objects[swapIndex]] = [objects[swapIndex], objects[index]];
+    }
+    previousScene = scene.name;
+    previousTarget = target[0];
+    sessionStorage.setItem("gaseste-obiectul-search-scene", previousScene);
+    sessionStorage.setItem("gaseste-obiectul-search-target", target[0]);
+
+    targetObject.textContent = target[0];
+    targetName.textContent = target[1];
+    sceneName.textContent = scene.name;
+    sceneHint.textContent = scene.hint;
+    searchGrid.style.setProperty("--scene-light", scene.color);
+    searchFeedback.className = "feedback";
+    searchFeedbackIcon.textContent = "👀";
+    searchFeedbackText.textContent = "Unde se ascunde?";
+    searchNextButton.hidden = true;
+    searchGrid.replaceChildren(...objects.map((emoji, index) => {
+      const button = document.createElement("button");
+      button.className = "search-object";
+      button.type = "button";
+      button.textContent = emoji;
+      button.setAttribute("aria-label", `Obiect ${index + 1}: ${emoji}`);
+      button.addEventListener("click", () => {
+        if (searchNextButton.hidden === false) return;
+        if (emoji === target[0]) {
+          button.classList.add("is-found");
+          searchGrid.querySelectorAll(".search-object").forEach((objectButton) => {
+            objectButton.disabled = true;
+            if (objectButton !== button) objectButton.classList.add("is-missed");
+          });
+          score += 1;
+          scoreElement.textContent = score;
+          searchFeedback.className = "feedback correct";
+          searchFeedbackIcon.textContent = "🎉";
+          searchFeedbackText.textContent = `Bravo! Ai găsit ${target[1].toLocaleLowerCase("ro-RO")}!`;
+          searchNextButton.hidden = false;
+          playTone(660, 0.18);
+          window.setTimeout(() => playTone(880, 0.22), 110);
+          celebrate();
+        } else {
+          button.disabled = true;
+          button.classList.add("is-missed");
+          searchFeedback.className = "feedback wrong";
+          searchFeedbackIcon.textContent = "🌱";
+          searchFeedbackText.textContent = "Nu chiar! Mai caută prin scenă.";
+          playTone(260, 0.2);
+        }
+      });
+      return button;
+    }));
+  }
+
+  searchNextButton.addEventListener("click", startSearchRound);
+  startSearchRound();
+}
+
 revealButton.addEventListener("click", revealMore);
 nextButton.addEventListener("click", () => {
   roundIndex = (roundIndex + 1) % rounds.length;

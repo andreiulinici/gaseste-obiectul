@@ -174,6 +174,71 @@ h1 span { color: var(--purple); }
 
 .alphabet-card { max-width: 680px; margin: 0 auto; }
 
+.search-card { max-width: 860px; margin: 0 auto; }
+
+.search-target {
+  display: flex;
+  min-height: 62px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-bottom: 8px;
+  border: 1px solid #efe7ff;
+  border-radius: 16px;
+  background: #f8f4ff;
+  color: #797187;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.search-target-object { font-size: 31px; line-height: 1; }
+.search-target strong { color: var(--purple-dark); font-size: 16px; font-weight: 900; }
+
+.search-scene-hint {
+  margin: 0 0 10px;
+  color: #928a7b;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.search-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 7px;
+  padding: 11px;
+  border: 1px solid #eee7fb;
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--scene-light, #f3f8ed), #fffaf0);
+}
+
+.search-object {
+  display: grid;
+  min-width: 0;
+  min-height: 58px;
+  place-items: center;
+  border: 1px solid #ffffffb8;
+  border-radius: 13px;
+  background: #ffffffa6;
+  box-shadow: 0 2px 7px #5141740c;
+  cursor: pointer;
+  font-size: clamp(23px, 3vw, 33px);
+  line-height: 1;
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.search-object:hover:not(:disabled) {
+  z-index: 1;
+  transform: scale(1.13) rotate(-4deg);
+  background: #fff;
+  box-shadow: 0 5px 12px #51417420;
+}
+
+.search-object:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 1px; }
+.search-object:disabled { cursor: default; }
+.search-object.is-found { background: #e8faed; box-shadow: 0 0 0 2px #91d3ae; animation: wobble .35s ease; }
+.search-object.is-missed { opacity: .38; }
+
 .alphabet-navigation {
   width: min(100%, 680px);
   margin: 16px auto 0;
@@ -575,6 +640,9 @@ footer {
   .answer { min-height: 68px; border-radius: 14px; }
   .answer-emoji { font-size: 23px; }
   .answers { gap: 8px; }
+  .search-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; padding: 8px; }
+  .search-object { min-height: 49px; border-radius: 11px; font-size: 27px; }
+  .search-target { min-height: 56px; font-size: 13px; }
   .letter-prompt { min-height: 275px; padding: 16px; }
   .letter-answers .answer { min-height: 85px; gap: 5px; }
   .letter-lowercase { font-size: 18px; }
