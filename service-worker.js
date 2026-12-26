@@ -1,6 +1,6 @@
-const CACHE_NAME = "gaseste-obiectul-app-shell-v21";
+const CACHE_NAME = "gaseste-obiectul-app-shell-v23";
 const PIPER_CACHE_NAME = "gaseste-obiectul-piper-assets-v4";
-const APP_FILES = ["./", "./index.html", "./style.css", "./car-game.css", "./script.js", "./car-game.js"];
+const APP_FILES = ["./", "./index.html", "./style.css", "./car-game.css", "./script.js", "./riddles.js", "./car-game.js"];
 
 function shouldCachePiperAsset(url) {
   if (url.hostname === "cdn.jsdelivr.net") {

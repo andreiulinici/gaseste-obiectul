@@ -46,6 +46,7 @@
         <button class="game-tab is-active" type="button" data-game="puzzle-game" aria-pressed="true">🧩 Ghicește obiectul</button>
         <button class="game-tab" type="button" data-game="search-game" aria-pressed="false">🔎 Găsește obiectul</button>
         <button class="game-tab" type="button" data-game="alphabet-game" aria-pressed="false">🔤 Învață alfabetul</button>
+        <button class="game-tab" type="button" data-game="riddle-game" aria-pressed="false">🧠 Ghicitori</button>
         <button class="game-tab" type="button" data-game="car-game-pro" aria-pressed="false">🏎️ Condus Pro</button>
       </nav>
 
@@ -153,6 +154,38 @@
           <button class="offline-retry" id="offline-retry" type="button" hidden>Încearcă din nou</button>
         </div>
         <div class="helper"><span aria-hidden="true">💡</span> Poți asculta cuvântul de câte ori dorești. Greșelile fac parte din învățare!</div>
+      </section>
+
+      <section class="game riddle-game" id="riddle-game" aria-labelledby="riddle-title" hidden>
+        <div class="intro">
+          <div class="eyebrow"><span aria-hidden="true">🧠</span> Logică, intuiție și jocuri de cuvinte</div>
+          <h1 id="riddle-title">Ghicitori pentru <span>minți agere.</span></h1>
+          <p>Descifrează ghicitoarea și tastează răspunsul. Cu fiecare reușită, provocarea crește.</p>
+        </div>
+
+        <div class="game-card riddle-card">
+          <div class="round-info">
+            <span class="round-label" id="riddle-difficulty">NIVELUL 1 · ÎNCĂLZIRE</span>
+            <span class="round-count" id="riddle-round-count">1 / 300</span>
+          </div>
+          <div class="riddle-prompt">
+            <span class="riddle-mark" aria-hidden="true">„</span>
+            <p class="riddle-clue" id="riddle-clue" aria-live="polite"></p>
+          </div>
+          <form class="riddle-form" id="riddle-form">
+            <label class="riddle-label" for="riddle-answer">Care este cuvântul?</label>
+            <div class="riddle-input-row">
+              <input id="riddle-answer" name="answer" type="text" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Scrie răspunsul aici…" required aria-describedby="riddle-feedback-text" />
+              <button class="riddle-submit" id="riddle-submit" type="submit">Verifică <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+          <div class="feedback riddle-feedback" id="riddle-feedback" aria-live="polite" role="status">
+            <span class="feedback-icon" id="riddle-feedback-icon" aria-hidden="true">🤔</span>
+            <span id="riddle-feedback-text">Gândește-te bine și introdu un singur cuvânt sau o expresie.</span>
+          </div>
+          <button class="next-button" id="riddle-next-button" type="button" hidden>Următoarea ghicitoare <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="helper"><span aria-hidden="true">✨</span> 300 de ghicitori alese aleatoriu, fără repetări într-o rundă. Nu contează diacriticele.</div>
       </section>
 
       <section class="game car-game" id="car-game-pro" aria-labelledby="car-game-title" hidden>

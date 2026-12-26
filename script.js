@@ -1,3 +1,5 @@
+import { riddles } from "./riddles.js";
+
 const items = [
   ["🐱", "Pisică", "Miau! Îi place să toarcă."],
   ["🍎", "Măr", "E gustos și crește în pom."],
@@ -155,8 +157,12 @@ function showRound() {
   const round = rounds[roundIndex];
   roundCount.textContent = `${roundIndex + 1} / ${rounds.length}`;
   object.textContent = round.object;
+  picture.classList.add("is-resetting");
   picture.classList.remove("is-revealed", "is-solved");
   picture.style.setProperty("--reveal", "0%");
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => picture.classList.remove("is-resetting"));
+  });
   progressFill.style.width = "0%";
   revealPercent = 0;
   solved = false;
@@ -246,6 +252,119 @@ function celebrate() {
     celebration.append(piece);
     window.setTimeout(() => piece.remove(), 1800);
   }
+}
+
+{
+  const difficultyNames = [
+    "",
+    "ÎNCĂLZIRE",
+    "ATENȚIE",
+    "LOGICĂ",
+    "INTUIȚIE",
+    "EXPERT",
+    "FORMALĂ",
+    "CUNOAȘTERE",
+    "ȘTIINȚĂ",
+    "FILOSOFIE",
+    "MAESTRU",
+  ];
+  const difficultyElement = document.querySelector("#riddle-difficulty");
+  const roundElement = document.querySelector("#riddle-round-count");
+  const clueElement = document.querySelector("#riddle-clue");
+  const form = document.querySelector("#riddle-form");
+  const answerInput = document.querySelector("#riddle-answer");
+  const submitButton = document.querySelector("#riddle-submit");
+  const feedbackElement = document.querySelector("#riddle-feedback");
+  const feedbackIconElement = document.querySelector("#riddle-feedback-icon");
+  const feedbackTextElement = document.querySelector("#riddle-feedback-text");
+  const nextButtonElement = document.querySelector("#riddle-next-button");
+  let riddleDeck = [];
+  let riddleIndex = 0;
+  let riddleSolved = false;
+
+  function shuffle(values) {
+    const shuffled = [...values];
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+    }
+    return shuffled;
+  }
+
+  function createRiddleDeck() {
+    const difficulties = [...new Set(riddles.map(([difficulty]) => difficulty))]
+      .sort((first, second) => first - second);
+    return difficulties.flatMap((difficulty) => (
+      shuffle(riddles.filter((riddle) => riddle[0] === difficulty))
+    ));
+  }
+
+  function normalizeAnswer(value) {
+    return value.trim().toLocaleLowerCase("ro-RO")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ");
+  }
+
+  function showRiddle() {
+    const [difficulty, answer, clue] = riddleDeck[riddleIndex];
+    difficultyElement.textContent = `NIVELUL ${difficulty} · ${difficultyNames[difficulty]}`;
+    roundElement.textContent = `${riddleIndex + 1} / ${riddleDeck.length}`;
+    clueElement.textContent = clue;
+    answerInput.value = "";
+    answerInput.disabled = false;
+    submitButton.disabled = false;
+    form.hidden = false;
+    riddleSolved = false;
+    feedbackElement.className = "feedback riddle-feedback";
+    feedbackIconElement.textContent = "🤔";
+    feedbackTextElement.textContent = "Gândește-te bine și introdu un singur cuvânt sau o expresie.";
+    nextButtonElement.hidden = true;
+    nextButtonElement.innerHTML = riddleIndex === riddleDeck.length - 1
+      ? `Ai rezolvat toate cele ${riddleDeck.length}! Joacă din nou <span aria-hidden="true">↻</span>`
+      : 'Următoarea ghicitoare <span aria-hidden="true">→</span>';
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (riddleSolved) return;
+
+    const [, answer] = riddleDeck[riddleIndex];
+    if (normalizeAnswer(answerInput.value) !== normalizeAnswer(answer)) {
+      feedbackElement.className = "feedback wrong riddle-feedback";
+      feedbackIconElement.textContent = "🧩";
+      feedbackTextElement.textContent = "Nu încă. Caută o altă perspectivă și încearcă din nou.";
+      answerInput.select();
+      playTone(260, 0.2);
+      return;
+    }
+
+    riddleSolved = true;
+    score += 1;
+    scoreElement.textContent = score;
+    answerInput.disabled = true;
+    submitButton.disabled = true;
+    feedbackElement.className = "feedback correct riddle-feedback";
+    feedbackIconElement.textContent = "🎉";
+    feedbackTextElement.textContent = `Exact! Răspunsul este „${answer}”.`;
+    nextButtonElement.hidden = false;
+    playTone(660, 0.18);
+    window.setTimeout(() => playTone(880, 0.22), 110);
+    celebrate();
+  });
+
+  nextButtonElement.addEventListener("click", () => {
+    riddleIndex += 1;
+    if (riddleIndex === riddleDeck.length) {
+      riddleDeck = createRiddleDeck();
+      riddleIndex = 0;
+    }
+    showRiddle();
+    answerInput.focus();
+  });
+
+  riddleDeck = createRiddleDeck();
+  showRiddle();
 }
 
 {
