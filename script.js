@@ -1004,10 +1004,18 @@ shareDialog.addEventListener("click", (event) => {
   if (event.target === shareDialog) shareDialog.close();
 });
 
-window.addEventListener("load", () => {
-  window.setTimeout(() => {
-    document.querySelectorAll(".nl-wrap").forEach((container) => container.remove());
-  }, 1000);
-}, { once: true });
+function removeNetlifyBadge(node) {
+  if (!(node instanceof Element)) return;
+  if (node.matches(".nl-wrap, #nl-badge-frame")) {
+    node.remove();
+    return;
+  }
+  node.querySelectorAll(".nl-wrap, #nl-badge-frame").forEach((element) => element.remove());
+}
+
+removeNetlifyBadge(document.documentElement);
+new MutationObserver((mutations) => {
+  mutations.forEach((mutation) => mutation.addedNodes.forEach(removeNetlifyBadge));
+}).observe(document.documentElement, { childList: true, subtree: true });
 
 showRound();
