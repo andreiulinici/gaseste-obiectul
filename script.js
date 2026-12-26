@@ -274,13 +274,14 @@ function celebrate() {
   const form = document.querySelector("#riddle-form");
   const answerInput = document.querySelector("#riddle-answer");
   const submitButton = document.querySelector("#riddle-submit");
+  const giveUpButtonElement = document.querySelector("#riddle-give-up");
   const feedbackElement = document.querySelector("#riddle-feedback");
   const feedbackIconElement = document.querySelector("#riddle-feedback-icon");
   const feedbackTextElement = document.querySelector("#riddle-feedback-text");
   const nextButtonElement = document.querySelector("#riddle-next-button");
   let riddleDeck = [];
   let riddleIndex = 0;
-  let riddleSolved = false;
+  let riddleCompleted = false;
 
   function shuffle(values) {
     const shuffled = [...values];
@@ -315,7 +316,8 @@ function celebrate() {
     answerInput.disabled = false;
     submitButton.disabled = false;
     form.hidden = false;
-    riddleSolved = false;
+    riddleCompleted = false;
+    giveUpButtonElement.hidden = false;
     feedbackElement.className = "feedback riddle-feedback";
     feedbackIconElement.textContent = "🤔";
     feedbackTextElement.textContent = "Gândește-te bine și introdu un singur cuvânt sau o expresie.";
@@ -327,7 +329,7 @@ function celebrate() {
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (riddleSolved) return;
+    if (riddleCompleted) return;
 
     const [, answer] = riddleDeck[riddleIndex];
     if (normalizeAnswer(answerInput.value) !== normalizeAnswer(answer)) {
@@ -339,11 +341,12 @@ function celebrate() {
       return;
     }
 
-    riddleSolved = true;
+    riddleCompleted = true;
     score += 1;
     scoreElement.textContent = score;
     answerInput.disabled = true;
     submitButton.disabled = true;
+    giveUpButtonElement.hidden = true;
     feedbackElement.className = "feedback correct riddle-feedback";
     feedbackIconElement.textContent = "🎉";
     feedbackTextElement.textContent = `Exact! Răspunsul este „${answer}”.`;
@@ -351,6 +354,20 @@ function celebrate() {
     playTone(660, 0.18);
     window.setTimeout(() => playTone(880, 0.22), 110);
     celebrate();
+  });
+
+  giveUpButtonElement.addEventListener("click", () => {
+    if (riddleCompleted) return;
+
+    const [, answer] = riddleDeck[riddleIndex];
+    riddleCompleted = true;
+    answerInput.disabled = true;
+    submitButton.disabled = true;
+    giveUpButtonElement.hidden = true;
+    feedbackElement.className = "feedback riddle-feedback";
+    feedbackIconElement.textContent = "💡";
+    feedbackTextElement.textContent = `Răspunsul era „${answer}”.`;
+    nextButtonElement.hidden = false;
   });
 
   nextButtonElement.addEventListener("click", () => {

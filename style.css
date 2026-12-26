@@ -180,10 +180,12 @@ h1 span { color: var(--purple); }
 
 .riddle-prompt {
   position: relative;
-  display: grid;
+  display: flex;
   min-height: 220px;
-  place-items: center;
-  padding: 35px clamp(20px, 6vw, 58px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px clamp(20px, 6vw, 58px);
   border: 1px solid #eee7fb;
   border-radius: 20px;
   background: linear-gradient(145deg, #f8f2ff, #fff8f1);
@@ -191,9 +193,8 @@ h1 span { color: var(--purple); }
 }
 
 .riddle-mark {
-  position: absolute;
-  top: 9px;
-  left: 20px;
+  flex: none;
+  align-self: flex-start;
   color: #d4c6f8;
   font-family: Georgia, serif;
   font-size: 68px;
@@ -201,6 +202,7 @@ h1 span { color: var(--purple); }
 }
 
 .riddle-clue {
+  width: 100%;
   margin: 0;
   color: var(--ink);
   font-size: clamp(18px, 3vw, 23px);
@@ -256,6 +258,23 @@ h1 span { color: var(--purple); }
 .riddle-submit:hover:not(:disabled) { transform: translateY(-2px); background: var(--purple-dark); }
 .riddle-submit:disabled { cursor: default; opacity: .65; }
 .riddle-submit:focus-visible, #riddle-next-button:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 3px; }
+
+.riddle-give-up {
+  display: block;
+  margin: 8px auto 0;
+  padding: 6px 10px;
+  border: 1px solid #eee8f5;
+  border-radius: 10px;
+  background: #fff;
+  color: #827d91;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 900;
+  transition: border-color .18s ease, color .18s ease;
+}
+
+.riddle-give-up:hover { border-color: #bba8f1; color: var(--purple-dark); }
+.riddle-give-up:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 3px; }
 .riddle-feedback { min-height: 55px; }
 
 .search-target {
@@ -726,7 +745,7 @@ footer {
   .search-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; padding: 8px; }
   .search-object { min-height: 49px; border-radius: 11px; font-size: 27px; }
   .search-target { min-height: 56px; font-size: 13px; }
-  .riddle-prompt { min-height: 200px; padding: 33px 18px; }
+  .riddle-prompt { min-height: 200px; padding: 15px 18px; }
   .riddle-input-row { flex-direction: column; }
   .riddle-submit { width: 100%; }
   .letter-prompt { min-height: 275px; padding: 16px; }
