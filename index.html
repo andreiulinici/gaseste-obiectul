@@ -166,7 +166,7 @@
         <div class="game-card riddle-card">
           <div class="round-info">
             <span class="round-label" id="riddle-difficulty">NIVELUL 1 · ÎNCĂLZIRE</span>
-            <span class="round-count" id="riddle-round-count">1 / 300</span>
+            <span class="round-count" id="riddle-round-count">1 / 500</span>
           </div>
           <div class="riddle-prompt">
             <span class="riddle-mark" aria-hidden="true">„</span>
@@ -179,14 +179,14 @@
               <button class="riddle-submit" id="riddle-submit" type="submit">Verifică <span aria-hidden="true">→</span></button>
             </div>
           </form>
-          <button class="riddle-give-up" id="riddle-give-up" type="button">Dă-te bătut</button>
           <div class="feedback riddle-feedback" id="riddle-feedback" aria-live="polite" role="status">
             <span class="feedback-icon" id="riddle-feedback-icon" aria-hidden="true">🤔</span>
             <span id="riddle-feedback-text">Gândește-te bine și introdu un singur cuvânt sau o expresie.</span>
           </div>
+          <button class="riddle-give-up" id="riddle-give-up" type="button">Dă-te bătut</button>
           <button class="next-button" id="riddle-next-button" type="button" hidden>Următoarea ghicitoare <span aria-hidden="true">→</span></button>
         </div>
-        <div class="helper"><span aria-hidden="true">✨</span> 300 de ghicitori alese aleatoriu, fără repetări într-o rundă. Nu contează diacriticele.</div>
+        <div class="helper"><span aria-hidden="true">✨</span> 500 de ghicitori alese aleatoriu, fără repetări într-o rundă. Nu contează diacriticele.</div>
       </section>
 
       <section class="game car-game" id="car-game-pro" aria-labelledby="car-game-title" hidden>
@@ -239,7 +239,28 @@
         <div class="car-game-note"><span aria-hidden="true">✧</span> Cinci peisaje mereu noi. Un drum de neuitat.</div>
       </section>
 
-      <footer>Cu fiecare ghicitoare, descoperi ceva nou <span aria-hidden="true">💛</span></footer>
+      <footer class="app-footer">
+        <p>Cu fiecare ghicitoare, descoperi ceva nou <span aria-hidden="true">💛</span></p>
+        <button class="share-button" id="share-button" type="button" aria-haspopup="dialog" aria-controls="share-dialog">
+          Share the love <span aria-hidden="true">❤️</span>
+        </button>
+      </footer>
+      <dialog class="share-dialog" id="share-dialog" aria-labelledby="share-dialog-title">
+        <div class="share-dialog-content">
+          <button class="share-dialog-close" id="share-dialog-close" type="button" aria-label="Închide">×</button>
+          <h2 id="share-dialog-title">Share the love <span aria-hidden="true">❤️</span></h2>
+          <p>Scanează codul QR sau vizitează website-ul:</p>
+          <img
+            class="share-qr"
+            src="./assets/share-qr.svg"
+            alt="Cod QR către https://gaseste-obiectul.netlify.app"
+            width="220"
+            height="220"
+          />
+          <a class="share-url" href="https://gaseste-obiectul.netlify.app">https://gaseste-obiectul.netlify.app</a>
+          <p class="share-creator">Creat de <a href="https://www.linkedin.com/in/andreiulinici/" target="_blank" rel="noopener noreferrer">Andrei Ulinici</a></p>
+        </div>
+      </dialog>
       <div class="celebration" id="celebration" aria-hidden="true"></div>
     </main>
     <script type="module" src="script.js"></script>

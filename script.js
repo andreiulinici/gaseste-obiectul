@@ -987,4 +987,21 @@ soundToggle.addEventListener("click", () => {
   if (soundEnabled) playTone(660);
 });
 
+const shareButton = document.querySelector("#share-button");
+const shareDialog = document.querySelector("#share-dialog");
+const shareDialogClose = document.querySelector("#share-dialog-close");
+
+shareButton.addEventListener("click", () => shareDialog.showModal());
+shareDialogClose.addEventListener("click", () => shareDialog.close());
+shareDialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    shareDialog.close();
+  }
+});
+shareDialog.addEventListener("close", () => shareButton.focus());
+shareDialog.addEventListener("click", (event) => {
+  if (event.target === shareDialog) shareDialog.close();
+});
+
 showRound();

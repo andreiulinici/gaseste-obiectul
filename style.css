@@ -193,8 +193,10 @@ h1 span { color: var(--purple); }
 }
 
 .riddle-mark {
+  position: absolute;
+  top: 6px;
+  left: clamp(20px, 6vw, 58px);
   flex: none;
-  align-self: flex-start;
   color: #d4c6f8;
   font-family: Georgia, serif;
   font-size: 68px;
@@ -261,19 +263,21 @@ h1 span { color: var(--purple); }
 
 .riddle-give-up {
   display: block;
-  margin: 8px auto 0;
-  padding: 6px 10px;
-  border: 1px solid #eee8f5;
-  border-radius: 10px;
-  background: #fff;
-  color: #827d91;
+  min-height: 42px;
+  margin: 150px auto 0;
+  padding: 9px 18px;
+  border: 1px solid #f0c7bd;
+  border-radius: 13px;
+  background: #fff4f0;
+  box-shadow: 0 3px 0 #f3dfda;
+  color: #a45b4b;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
-  transition: border-color .18s ease, color .18s ease;
+  transition: border-color .18s ease, color .18s ease, background .18s ease, transform .18s ease;
 }
 
-.riddle-give-up:hover { border-color: #bba8f1; color: var(--purple-dark); }
+.riddle-give-up:hover { transform: translateY(-2px); border-color: #df9c8d; background: #ffebe5; color: #914b3e; }
 .riddle-give-up:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 3px; }
 .riddle-feedback { min-height: 55px; }
 
@@ -699,13 +703,100 @@ h1 span { color: var(--purple); }
   font-weight: 800;
 }
 
-footer {
-  padding: 17px 16px 21px;
+.app-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 42px 16px 26px;
   color: #a49b8b;
   font-size: 11px;
   font-weight: 700;
   text-align: center;
 }
+
+.app-footer p { margin: 0; }
+
+.share-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--purple);
+  box-shadow: 0 3px 0 #5f45bc;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 900;
+  transition: background .18s ease, transform .18s ease;
+}
+
+.share-button:hover { transform: translateY(-2px); background: var(--purple-dark); }
+.share-button:focus-visible, .share-dialog-close:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 3px; }
+
+.share-dialog {
+  width: min(calc(100% - 32px), 390px);
+  padding: 0;
+  border: 1px solid #f2e9db;
+  border-radius: 24px;
+  background: #fffefa;
+  box-shadow: 0 24px 70px #31284438;
+  color: var(--ink);
+}
+
+.share-dialog::backdrop { background: #26213880; backdrop-filter: blur(3px); }
+
+.share-dialog-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  padding: 32px 24px 28px;
+  text-align: center;
+}
+
+.share-dialog-content h2 { margin: 0; font-size: 21px; font-weight: 900; }
+.share-dialog-content p { margin: 0; color: #827d91; font-size: 13px; font-weight: 700; }
+
+.share-dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #eee8f5;
+  border-radius: 12px;
+  background: #fff;
+  color: #777184;
+  cursor: pointer;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.share-qr {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+  border: 1px solid #eee8f5;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.share-url {
+  color: var(--purple-dark);
+  font-size: 13px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.share-creator { margin: 3px 0 0; color: #827d91; font-size: 12px; font-weight: 700; }
+.share-creator a { color: var(--purple-dark); font-weight: 900; }
 
 .celebration { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
 .confetti { position: absolute; top: -20px; width: 10px; height: 15px; border-radius: 3px; animation: fall 1.35s ease-in forwards; }
@@ -754,7 +845,7 @@ footer {
   .alphabet-navigation { padding: 11px; }
   .alphabet-letter-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
   .alphabet-jump { min-height: 39px; border-radius: 10px; font-size: 16px; }
-  footer { padding-top: 12px; }
+  .app-footer { padding-top: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
