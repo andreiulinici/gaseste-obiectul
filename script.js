@@ -1004,4 +1004,10 @@ shareDialog.addEventListener("click", (event) => {
   if (event.target === shareDialog) shareDialog.close();
 });
 
+window.addEventListener("load", () => {
+  window.setTimeout(() => {
+    document.querySelectorAll(".nl-wrap").forEach((container) => container.remove());
+  }, 1000);
+}, { once: true });
+
 showRound();
