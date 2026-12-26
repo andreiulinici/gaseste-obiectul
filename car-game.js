@@ -168,6 +168,8 @@ export async function mountCarGame() {
   let steer = 0;
   let gameRunning = false;
   let gamePaused = false;
+  let screenWakeLock = null;
+  let wakeLockRequest = null;
   let firstPerson = false;
   let steeringMode = "touch";
   let tiltNeutral = null;
@@ -790,10 +792,54 @@ export async function mountCarGame() {
     message.classList.remove("is-hidden");
   }
 
+  const screenWakeLockWarning = "Browserul nu permite menținerea ecranului activ. Dezactivează temporar blocarea automată din setările telefonului.";
+
+  function releaseScreenWakeLock() {
+    const wakeLock = screenWakeLock;
+    screenWakeLock = null;
+    if (wakeLock && !wakeLock.released) {
+      wakeLock.release().catch((error) => {
+        console.warn("Nu s-a putut elibera blocarea ecranului.", error);
+      });
+    }
+  }
+
+  async function requestScreenWakeLock() {
+    if (screenWakeLock && !screenWakeLock.released) return;
+    if (wakeLockRequest) return wakeLockRequest;
+    if (!("wakeLock" in navigator)) {
+      status.textContent = screenWakeLockWarning;
+      return;
+    }
+
+    wakeLockRequest = Promise.resolve()
+      .then(() => navigator.wakeLock.request("screen"))
+      .then((wakeLock) => {
+        if (!gameRunning || gamePaused || disposed || document.hidden) {
+          return wakeLock.release();
+        }
+        screenWakeLock = wakeLock;
+        if (status.textContent === screenWakeLockWarning) status.textContent = "";
+        wakeLock.addEventListener("release", () => {
+          if (screenWakeLock === wakeLock) screenWakeLock = null;
+        });
+        return undefined;
+      })
+      .catch((error) => {
+        console.warn("Browserul nu a permis menținerea ecranului activ.", error);
+        status.textContent = screenWakeLockWarning;
+      })
+      .finally(() => {
+        wakeLockRequest = null;
+      });
+    return wakeLockRequest;
+  }
+
   function beginDrive() {
     resetRun();
     gamePaused = false;
     gameRunning = true;
+    void requestScreenWakeLock();
     lastFrame = performance.now();
     message.classList.add("is-hidden");
     pauseButton.hidden = false;
@@ -828,6 +874,7 @@ export async function mountCarGame() {
   function finishDrive() {
     gameRunning = false;
     gamePaused = false;
+    releaseScreenWakeLock();
     pauseButton.hidden = true;
     const record = saveBestDistance();
     messageCopy.textContent = `Ai parcurs ${distance.toFixed(2)} km. ${record ? "Un nou record personal!" : "Drumul te așteaptă din nou."}`;
@@ -838,9 +885,11 @@ export async function mountCarGame() {
     if (!gameRunning) return;
     gamePaused = !gamePaused;
     if (gamePaused) {
+      releaseScreenWakeLock();
       showMessage("Ia o pauză.", "Drumul te așteaptă aici.", "Continuă cursa");
       pauseButton.setAttribute("aria-label", "Reia cursa");
     } else {
+      void requestScreenWakeLock();
       message.classList.add("is-hidden");
       pauseButton.setAttribute("aria-label", "Pauzează cursa");
       lastFrame = performance.now();
@@ -931,6 +980,7 @@ export async function mountCarGame() {
     makeRoute(routeIndex);
     gameRunning = false;
     gamePaused = false;
+    releaseScreenWakeLock();
     pauseButton.hidden = true;
     resetRun();
     showMessage("Alege un alt peisaj.", "Un drum nou te așteaptă.", "Pornește la drum");
@@ -1201,6 +1251,7 @@ export async function mountCarGame() {
 
   return () => {
     disposed = true;
+    releaseScreenWakeLock();
     window.cancelAnimationFrame(animationFrame);
     resizeObserver.disconnect();
     sectionObserver.disconnect();
