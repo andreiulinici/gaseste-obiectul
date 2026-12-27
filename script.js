@@ -551,11 +551,15 @@ nextButton.addEventListener("click", () => {
   const gameTabs = document.querySelectorAll(".game-tab");
   const gameViews = document.querySelectorAll("section.game");
   const appFooter = document.querySelector("footer");
+  const mazeMediaQuery = window.matchMedia("(max-width: 760px) and (hover: none)");
+  const availableGameTabs = Array.from(gameTabs).filter((tab) => (
+    tab.dataset.game !== "maze-game" || mazeMediaQuery.matches
+  ));
   const savedGame = localStorage.getItem("gaseste-obiectul-current-game");
   const pathGame = location.pathname.replace(/\/+$/, "").endsWith("/car-game-pro") ? "car-game-pro" : null;
-  const currentGame = pathGame || (Array.from(gameTabs).some((tab) => tab.dataset.game === savedGame)
+  const currentGame = pathGame || (availableGameTabs.some((tab) => tab.dataset.game === savedGame)
     ? savedGame
-    : gameTabs[0].dataset.game);
+    : availableGameTabs[0].dataset.game);
   if (location.protocol !== "file:"
     && !Array.from(gameTabs).some((tab) => tab.dataset.game === history.state?.game)) {
     history.replaceState({ game: currentGame }, "", location.href);
@@ -584,6 +588,9 @@ nextButton.addEventListener("click", () => {
   let piperWarmupPromise;
   const piperVoiceId = "ro_RO-mihai-medium";
   let carGamePromise;
+  let mazeGamePromise;
+  let mazeGameController;
+  let activeGame = currentGame;
 
   gameTabs.forEach((tab) => {
     const isActive = tab.dataset.game === currentGame;
@@ -593,7 +600,7 @@ nextButton.addEventListener("click", () => {
   gameViews.forEach((view) => {
     view.hidden = view.id !== currentGame;
   });
-  appFooter.hidden = currentGame === "car-game-pro";
+  appFooter.hidden = currentGame === "car-game-pro" || currentGame === "maze-game";
   localStorage.setItem("gaseste-obiectul-current-game", currentGame);
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
@@ -650,9 +657,28 @@ nextButton.addEventListener("click", () => {
       });
   }
 
+  function loadMazeGame() {
+    if (mazeGamePromise) return;
+    mazeGamePromise = import("./maze-game.js")
+      .then(({ mountMazeGame }) => mountMazeGame())
+      .then((controller) => {
+        mazeGameController = controller;
+        controller.setActive(activeGame === "maze-game");
+      })
+      .catch((error) => {
+        console.error("Jocul de labirint 3D nu a putut fi pornit.", error);
+        const status = document.querySelector("#maze-status");
+        if (status && !status.textContent) {
+          status.textContent = "Labirintul 3D nu a putut porni. Verifică conexiunea și încearcă din nou.";
+        }
+        mazeGamePromise = undefined;
+      });
+  }
+
   function selectGame(game) {
     const selectedTab = Array.from(gameTabs).find((tab) => tab.dataset.game === game);
-    if (!selectedTab) return;
+    if (!selectedTab || (game === "maze-game" && !mazeMediaQuery.matches)) return;
+    activeGame = game;
     localStorage.setItem("gaseste-obiectul-current-game", game);
     gameTabs.forEach((tab) => {
       const isActive = tab === selectedTab;
@@ -662,9 +688,11 @@ nextButton.addEventListener("click", () => {
     gameViews.forEach((view) => {
       view.hidden = view.id !== game;
     });
-    appFooter.hidden = game === "car-game-pro";
+    appFooter.hidden = game === "car-game-pro" || game === "maze-game";
 
     if (game === "car-game-pro") loadCarGame();
+    if (game === "maze-game") loadMazeGame();
+    mazeGameController?.setActive(game === "maze-game");
     if (game === "alphabet-game") {
       prepareOfflineVoice();
       unlockAudioPlayback();
@@ -680,6 +708,13 @@ nextButton.addEventListener("click", () => {
     if (location.pathname !== path) history.pushState({ game }, "", path);
     else history.replaceState({ game }, "", location.href);
   }
+
+  mazeMediaQuery.addEventListener("change", (event) => {
+    if (!event.matches && activeGame === "maze-game") {
+      selectGame("puzzle-game");
+      updateGameRoute("puzzle-game");
+    }
+  });
 
   async function waitForServiceWorkerControl() {
     if (navigator.serviceWorker?.controller) return true;
@@ -950,9 +985,9 @@ nextButton.addEventListener("click", () => {
   window.addEventListener("popstate", () => {
     const route = location.pathname.replace(/\/+$/, "").endsWith("/car-game-pro") ? "car-game-pro" : null;
     const historyGame = history.state?.game;
-    const game = route || (Array.from(gameTabs).some((tab) => tab.dataset.game === historyGame)
+    const game = route || (availableGameTabs.some((tab) => tab.dataset.game === historyGame)
       ? historyGame
-      : gameTabs[0].dataset.game);
+      : availableGameTabs[0].dataset.game);
     selectGame(game);
   });
 
@@ -976,6 +1011,9 @@ nextButton.addEventListener("click", () => {
   }
   if (currentGame === "car-game-pro") {
     loadCarGame();
+  }
+  if (currentGame === "maze-game") {
+    loadMazeGame();
   }
 }
 

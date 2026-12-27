@@ -23,6 +23,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="car-game.css" />
+    <link rel="stylesheet" href="maze-game.css" />
   </head>
   <body>
     <main class="app">
@@ -47,6 +48,7 @@
         <button class="game-tab" type="button" data-game="search-game" aria-pressed="false">🔎 Găsește obiectul</button>
         <button class="game-tab" type="button" data-game="alphabet-game" aria-pressed="false">🔤 Învață alfabetul</button>
         <button class="game-tab" type="button" data-game="riddle-game" aria-pressed="false">🧠 Ghicitori</button>
+        <button class="game-tab" type="button" data-game="maze-game" aria-pressed="false">🌀 Labirint 3D</button>
         <button class="game-tab" type="button" data-game="car-game-pro" aria-pressed="false">🏎️ Condus Pro</button>
       </nav>
 
@@ -237,6 +239,40 @@
           <p class="car-game-status" id="car-game-status" role="status" aria-live="polite"></p>
         </div>
         <div class="car-game-note"><span aria-hidden="true">✧</span> Cinci peisaje mereu noi. Un drum de neuitat.</div>
+      </section>
+
+      <section class="game maze-game" id="maze-game" aria-labelledby="maze-title" hidden>
+        <div class="maze-heading">
+          <div>
+            <div class="eyebrow"><span aria-hidden="true">✦</span> LABIRINTURI 3D · CONTROL PRIN MIȘCARE</div>
+            <h1 id="maze-title">Ghidează <span>bila.</span></h1>
+            <p>Înclină telefonul și găsește drumul spre portal.</p>
+          </div>
+        </div>
+
+        <div class="maze-shell">
+          <div class="maze-hud">
+            <div><span>NIVEL</span><strong id="maze-level">1 / 30</strong></div>
+            <div><span>DIFICULTATE</span><strong id="maze-difficulty">ÎNCEPĂTOR</strong></div>
+            <div><span>CRONOMETRU</span><strong id="maze-time">00:00</strong></div>
+          </div>
+          <div class="maze-viewport" id="maze-viewport">
+            <canvas id="maze-canvas" aria-label="Labirint tridimensional. Înclină telefonul pentru a rostogoli bila."></canvas>
+            <div class="maze-overlay" id="maze-overlay">
+              <span class="maze-overlay-icon" aria-hidden="true">🌀</span>
+              <strong id="maze-overlay-title">Ești gata de aventură?</strong>
+              <span id="maze-overlay-copy">Apasă pornește; accelerometrul se activează și se calibrează automat.</span>
+              <button class="maze-primary-button" id="maze-start-button" type="button">Pornește nivelul <span aria-hidden="true">→</span></button>
+            </div>
+            <button class="maze-fullscreen" id="maze-fullscreen" type="button" aria-label="Activează ecranul complet" aria-pressed="false">⛶</button>
+          </div>
+          <div class="maze-footer">
+            <button class="maze-restart-button" id="maze-restart-button" type="button">↻ <span>Reîncepe</span></button>
+            <button class="maze-next-button" id="maze-next-button" type="button" hidden>Următorul labirint <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="maze-status" id="maze-status" role="status" aria-live="polite"></p>
+        </div>
+        <p class="maze-note"><span aria-hidden="true">✧</span> 30 de labirinturi generate aleatoriu, de la începător la expert.</p>
       </section>
 
       <footer class="app-footer">

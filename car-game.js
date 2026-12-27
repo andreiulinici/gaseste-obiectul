@@ -172,6 +172,7 @@ export async function mountCarGame() {
   let wakeLockRequest = null;
   let firstPerson = false;
   let steeringMode = "touch";
+  let tiltPermissionGranted = typeof window.DeviceOrientationEvent?.requestPermission !== "function";
   let tiltNeutral = null;
   let tiltTarget = 0;
   let tiltInput = 0;
@@ -1037,25 +1038,22 @@ export async function mountCarGame() {
     status.textContent = "";
   }
 
-  async function toggleSteeringMode() {
-    if (steeringMode === "tilt") {
-      setTouchSteering();
-      return;
-    }
+  async function enableTiltSteering(requestPermission = true) {
     const orientation = window.DeviceOrientationEvent;
     if (!orientation) {
       status.textContent = "Telefonul sau browserul nu oferă senzor de orientare. Folosește butoanele tactile.";
-      return;
+      return false;
     }
 
     steeringModeButton.disabled = true;
     try {
-      if (typeof orientation.requestPermission === "function") {
+      if (requestPermission && !tiltPermissionGranted && typeof orientation.requestPermission === "function") {
         const permission = await orientation.requestPermission();
         if (permission !== "granted") {
           status.textContent = "Accesul la senzorul de orientare a fost refuzat. Poți folosi butoanele tactile.";
-          return;
+          return false;
         }
+        tiltPermissionGranted = true;
       }
       steeringMode = "tilt";
       tiltNeutral = null;
@@ -1070,12 +1068,33 @@ export async function mountCarGame() {
       steerHint.textContent = "ȚINE TELEFONUL DREPT";
       status.textContent = "Ține telefonul drept pentru calibrare.";
       window.addEventListener("deviceorientation", onDeviceOrientation);
+      return true;
     } catch (error) {
       console.error("Nu s-a putut activa senzorul de orientare.", error);
       status.textContent = "Nu s-a putut activa senzorul de orientare. Verifică permisiunile telefonului.";
+      return false;
     } finally {
       steeringModeButton.disabled = false;
     }
+  }
+
+  async function toggleSteeringMode() {
+    if (steeringMode === "tilt") {
+      setTouchSteering();
+      return;
+    }
+    await enableTiltSteering();
+  }
+
+  async function startDriveFromButton() {
+    if (steeringMode === "tilt" && !tiltPermissionGranted) {
+      const enabled = await enableTiltSteering();
+      if (!enabled) {
+        setTouchSteering();
+        status.textContent = "Virarea prin înclinare nu a putut fi activată. Poți folosi butoanele tactile.";
+      }
+    }
+    beginDrive();
   }
 
   function onKeyDown(event) {
@@ -1120,7 +1139,7 @@ export async function mountCarGame() {
   });
 
   steeringModeButton.addEventListener("click", toggleSteeringMode);
-  startButton.addEventListener("click", beginDrive);
+  startButton.addEventListener("click", startDriveFromButton);
   pauseButton.addEventListener("click", togglePause);
   viewButton.addEventListener("click", toggleView);
   fullscreenButton.addEventListener("click", toggleFullscreen);
@@ -1158,6 +1177,9 @@ export async function mountCarGame() {
   });
   resizeObserver.observe(view);
   sectionObserver.observe(gameSection, { attributes: true, attributeFilter: ["hidden"] });
+  if (window.matchMedia("(pointer: coarse)").matches && window.DeviceOrientationEvent) {
+    void enableTiltSteering(false);
+  }
   makeRoute(routeIndex);
   resize();
 
