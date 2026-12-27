@@ -126,7 +126,7 @@ export async function mountMazeGame() {
   const wallHeight = 0.8;
   const wallThickness = 0.14;
   const cellSize = 1.25;
-  const ballRadius = 0.23;
+  const ballRadius = 0.34;
   const wallClearance = ballRadius + wallThickness / 2;
   const wallMaterial = new THREE.MeshStandardMaterial({
     color: 0x93a9c5,
@@ -152,8 +152,8 @@ export async function mountMazeGame() {
     color: 0xffc45b,
     metalness: 0.76,
     roughness: 0.2,
-    emissive: 0x53300b,
-    emissiveIntensity: 0.35,
+    emissive: 0x9a6000,
+    emissiveIntensity: 0.75,
   });
   const ball = new THREE.Mesh(new THREE.SphereGeometry(ballRadius, 32, 24), ballMaterial);
   ball.castShadow = true;
@@ -295,7 +295,7 @@ export async function mountMazeGame() {
     ballZ = -boardDepth / 2 + cellSize / 2;
     velocityX = 0;
     velocityZ = 0;
-    ball.position.set(ballX, 0.24, ballZ);
+    ball.position.set(ballX, ballRadius + 0.01, ballZ);
     goal.position.set(boardWidth / 2 - cellSize / 2, 0.08, boardDepth / 2 - cellSize / 2);
     goalLight.position.set(goal.position.x, 0.72, goal.position.z);
     board.rotation.set(0, 0, 0);
@@ -310,7 +310,7 @@ export async function mountMazeGame() {
     if (!boardWidth || !boardDepth) return;
     const aspect = Math.max(viewport.clientWidth / Math.max(viewport.clientHeight, 1), 0.4);
     const extent = Math.max(boardDepth, boardWidth / aspect);
-    const distance = Math.max(12, extent * 1.3);
+    const distance = Math.max(12, extent * 1.1);
     camera.position.set(0, distance * 1.3, distance * 0.72);
     camera.lookAt(0, 0, 0);
     camera.far = distance * 4;
@@ -422,8 +422,8 @@ export async function mountMazeGame() {
     const deadZone = 0.75;
     const sensitivity = 3.2;
     const normalize = (value) => Math.sign(value) * Math.min(Math.max(Math.abs(value) - deadZone, 0) / sensitivity, 1);
-    sensorInputX = normalize(gravity.x - sensorNeutral.x);
-    sensorInputZ = normalize(sensorNeutral.y - gravity.y);
+    sensorInputX = -normalize(gravity.x - sensorNeutral.x);
+    sensorInputZ = -normalize(sensorNeutral.y - gravity.y);
   }
 
   function waitForSensorCalibration() {
@@ -576,7 +576,7 @@ export async function mountMazeGame() {
       velocityZ = Math.max(-3.2, Math.min(3.2, velocityZ));
       moveX(ballX + velocityX * delta);
       moveZ(ballZ + velocityZ * delta);
-      ball.position.set(ballX, 0.24 + Math.abs(velocityX + velocityZ) * 0.012, ballZ);
+      ball.position.set(ballX, ballRadius + 0.01 + Math.abs(velocityX + velocityZ) * 0.012, ballZ);
       ball.rotation.x += velocityZ * delta / ballRadius;
       ball.rotation.z -= velocityX * delta / ballRadius;
       board.rotation.z += (targetX * -0.055 - board.rotation.z) * Math.min(delta * 4, 1);
@@ -679,14 +679,20 @@ export async function mountMazeGame() {
 
     window.cancelAnimationFrame(animationFrame);
     animationFrame = 0;
+    scheduleRendererResize();
+  }
+
+  function scheduleRendererResize() {
     window.cancelAnimationFrame(fullscreenResizeFrame);
     fullscreenResizeFrame = window.requestAnimationFrame(() => {
-      fullscreenResizeFrame = 0;
-      resizeRenderer();
-      if (active && started) {
-        lastFrame = performance.now();
-        animationFrame = window.requestAnimationFrame(animate);
-      }
+      fullscreenResizeFrame = window.requestAnimationFrame(() => {
+        fullscreenResizeFrame = 0;
+        resizeRenderer();
+        if (active && started && !animationFrame) {
+          lastFrame = performance.now();
+          animationFrame = window.requestAnimationFrame(animate);
+        }
+      });
     });
   }
 
@@ -751,6 +757,8 @@ export async function mountMazeGame() {
   document.addEventListener("fullscreenchange", setFullscreenState);
   document.addEventListener("webkitfullscreenchange", setFullscreenState);
   document.addEventListener("visibilitychange", onVisibilityChange);
+  window.addEventListener("resize", scheduleRendererResize);
+  window.addEventListener("orientationchange", scheduleRendererResize);
 
   const resizeObserver = new ResizeObserver(resizeRenderer);
   resizeObserver.observe(viewport);
@@ -767,6 +775,8 @@ export async function mountMazeGame() {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       document.removeEventListener("fullscreenchange", setFullscreenState);
       document.removeEventListener("webkitfullscreenchange", setFullscreenState);
+      window.removeEventListener("resize", scheduleRendererResize);
+      window.removeEventListener("orientationchange", scheduleRendererResize);
       renderer.dispose();
     },
   };
