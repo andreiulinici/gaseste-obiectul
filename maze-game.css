@@ -187,7 +187,10 @@
 }
 
 @media (max-width: 760px) and (hover: none) {
-  .game-tab[data-game="maze-game"] { display: inline-flex !important; }
+  .game-tab[data-game="maze-game"] {
+    display: inline-flex !important;
+    align-items: center;
+  }
   #maze-game:not([hidden]) { display: flex !important; }
   #maze-game[hidden] { display: none !important; }
   .game-nav { display: flex; }
