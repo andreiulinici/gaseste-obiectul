@@ -308,9 +308,21 @@ export async function mountMazeGame() {
 
   function fitCamera() {
     if (!boardWidth || !boardDepth) return;
-    const aspect = Math.max(viewport.clientWidth / Math.max(viewport.clientHeight, 1), 0.4);
-    const extent = Math.max(boardDepth, boardWidth / aspect);
-    const distance = Math.max(12, extent * 1.1);
+    const aspect = Math.max(viewport.clientWidth / Math.max(viewport.clientHeight, 1), 0.01);
+    const verticalFovTangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const horizontalFovTangent = verticalFovTangent * aspect;
+    const directionLength = Math.hypot(1.3, 0.72);
+    const sinElevation = 1.3 / directionLength;
+    const cosElevation = 0.72 / directionLength;
+    const halfWidth = boardWidth / 2 + 0.275;
+    const halfDepth = boardDepth / 2 + 0.275;
+    const nearestDepthOffset = halfDepth * cosElevation + wallHeight * sinElevation;
+    const projectedHalfHeight = halfDepth * sinElevation + wallHeight * cosElevation;
+    const viewDistance = Math.max(
+      halfWidth / horizontalFovTangent + nearestDepthOffset,
+      projectedHalfHeight / verticalFovTangent + nearestDepthOffset,
+    );
+    const distance = Math.max(12, (viewDistance / directionLength) * 1.05);
     camera.position.set(0, distance * 1.3, distance * 0.72);
     camera.lookAt(0, 0, 0);
     camera.far = distance * 4;
