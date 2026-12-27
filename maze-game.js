@@ -326,6 +326,9 @@ export async function mountMazeGame() {
     camera.position.set(0, distance * 1.3, distance * 0.72);
     camera.lookAt(0, 0, 0);
     camera.far = distance * 4;
+    const cameraDistance = camera.position.length();
+    scene.fog.near = cameraDistance * 0.9;
+    scene.fog.far = cameraDistance * 1.8;
     camera.updateProjectionMatrix();
   }
 
