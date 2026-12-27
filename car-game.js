@@ -914,9 +914,35 @@ export async function mountCarGame() {
     return document.fullscreenElement || document.webkitFullscreenElement || null;
   }
 
+  async function lockPortraitOrientation() {
+    if (currentFullscreenElement() !== gameShell) return;
+    const orientation = screen.orientation;
+    if (!orientation || typeof orientation.lock !== "function") {
+      status.textContent = "Acest browser nu permite blocarea orientării în ecran complet.";
+      return;
+    }
+
+    try {
+      await orientation.lock("portrait");
+      if (currentFullscreenElement() !== gameShell) orientation.unlock?.();
+    } catch (error) {
+      if (currentFullscreenElement() === gameShell) {
+        console.warn("Orientarea portret nu a putut fi blocată.", error);
+        status.textContent = "Dispozitivul nu a permis blocarea orientării în ecran complet.";
+      }
+    }
+  }
+
+  function unlockOrientation() {
+    const orientation = screen.orientation;
+    if (orientation && typeof orientation.unlock === "function") orientation.unlock();
+    if (status.textContent.includes("blocarea orientării")) status.textContent = "";
+  }
+
   function updateFullscreenButton() {
-    const isFullscreen = gameShell.classList.contains("is-fullscreen")
-      || currentFullscreenElement() === gameShell;
+    const isNativeFullscreen = currentFullscreenElement() === gameShell;
+    const isFullscreen = gameShell.classList.contains("is-fullscreen") || isNativeFullscreen;
+    if (!isNativeFullscreen) unlockOrientation();
     fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
     fullscreenButton.setAttribute("aria-label", isFullscreen
       ? "Ieși din ecranul complet"
@@ -964,6 +990,7 @@ export async function mountCarGame() {
         status.textContent = "Ecranul complet nativ nu este disponibil; jocul ocupă fereastra.";
       } else {
         status.textContent = "";
+        await lockPortraitOrientation();
       }
       updateFullscreenButton();
     } catch (error) {

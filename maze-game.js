@@ -126,6 +126,8 @@ export async function mountMazeGame() {
   const wallHeight = 0.8;
   const wallThickness = 0.14;
   const cellSize = 1.25;
+  const ballRadius = 0.23;
+  const wallClearance = ballRadius + wallThickness / 2;
   const wallMaterial = new THREE.MeshStandardMaterial({
     color: 0x93a9c5,
     emissive: 0x243650,
@@ -153,7 +155,7 @@ export async function mountMazeGame() {
     emissive: 0x53300b,
     emissiveIntensity: 0.35,
   });
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.23, 32, 24), ballMaterial);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(ballRadius, 32, 24), ballMaterial);
   ball.castShadow = true;
   ball.receiveShadow = true;
   board.add(ball);
@@ -206,6 +208,7 @@ export async function mountMazeGame() {
   let completed = false;
   let elapsed = 0;
   let animationFrame = 0;
+  let fullscreenResizeFrame = 0;
   let wakeLock;
   let wakeLockRequest;
   let disposed = false;
@@ -465,35 +468,71 @@ export async function mountMazeGame() {
   }
 
   function moveX(nextX) {
-    const oldColumn = cellIndex(ballX, maze[0].length, boardWidth);
-    const nextColumn = cellIndex(nextX, maze[0].length, boardWidth);
     const row = cellIndex(ballZ, maze.length, boardDepth);
-    if (oldColumn !== nextColumn) {
-      const step = Math.sign(nextColumn - oldColumn);
-      const blocked = step > 0 ? maze[row][oldColumn].east : maze[row][oldColumn].west;
-      if (blocked) {
-        const boundary = -boardWidth / 2 + (step > 0 ? oldColumn + 1 : oldColumn) * cellSize;
-        nextX = step > 0 ? Math.min(nextX, boundary - 0.23) : Math.max(nextX, boundary + 0.23);
-        velocityX = 0;
+    const direction = Math.sign(nextX - ballX);
+    let column = cellIndex(ballX, maze[0].length, boardWidth);
+
+    while (direction > 0 && column < maze[0].length) {
+      const boundary = -boardWidth / 2 + (column + 1) * cellSize;
+      if (maze[row][column].east) {
+        if (nextX >= boundary - wallClearance) {
+          nextX = boundary - wallClearance;
+          velocityX = 0;
+        }
+        break;
       }
+      if (nextX < boundary) break;
+      column += 1;
     }
-    ballX = Math.max(-boardWidth / 2 + 0.23, Math.min(boardWidth / 2 - 0.23, nextX));
+
+    while (direction < 0 && column >= 0) {
+      const boundary = -boardWidth / 2 + column * cellSize;
+      if (maze[row][column].west) {
+        if (nextX <= boundary + wallClearance) {
+          nextX = boundary + wallClearance;
+          velocityX = 0;
+        }
+        break;
+      }
+      if (nextX > boundary) break;
+      column -= 1;
+    }
+
+    ballX = Math.max(-boardWidth / 2 + wallClearance, Math.min(boardWidth / 2 - wallClearance, nextX));
   }
 
   function moveZ(nextZ) {
-    const oldRow = cellIndex(ballZ, maze.length, boardDepth);
-    const nextRow = cellIndex(nextZ, maze.length, boardDepth);
     const column = cellIndex(ballX, maze[0].length, boardWidth);
-    if (oldRow !== nextRow) {
-      const step = Math.sign(nextRow - oldRow);
-      const blocked = step > 0 ? maze[oldRow][column].south : maze[oldRow][column].north;
-      if (blocked) {
-        const boundary = -boardDepth / 2 + (step > 0 ? oldRow + 1 : oldRow) * cellSize;
-        nextZ = step > 0 ? Math.min(nextZ, boundary - 0.23) : Math.max(nextZ, boundary + 0.23);
-        velocityZ = 0;
+    const direction = Math.sign(nextZ - ballZ);
+    let row = cellIndex(ballZ, maze.length, boardDepth);
+
+    while (direction > 0 && row < maze.length) {
+      const boundary = -boardDepth / 2 + (row + 1) * cellSize;
+      if (maze[row][column].south) {
+        if (nextZ >= boundary - wallClearance) {
+          nextZ = boundary - wallClearance;
+          velocityZ = 0;
+        }
+        break;
       }
+      if (nextZ < boundary) break;
+      row += 1;
     }
-    ballZ = Math.max(-boardDepth / 2 + 0.23, Math.min(boardDepth / 2 - 0.23, nextZ));
+
+    while (direction < 0 && row >= 0) {
+      const boundary = -boardDepth / 2 + row * cellSize;
+      if (maze[row][column].north) {
+        if (nextZ <= boundary + wallClearance) {
+          nextZ = boundary + wallClearance;
+          velocityZ = 0;
+        }
+        break;
+      }
+      if (nextZ > boundary) break;
+      row -= 1;
+    }
+
+    ballZ = Math.max(-boardDepth / 2 + wallClearance, Math.min(boardDepth / 2 - wallClearance, nextZ));
   }
 
   function finishLevel() {
@@ -538,8 +577,8 @@ export async function mountMazeGame() {
       moveX(ballX + velocityX * delta);
       moveZ(ballZ + velocityZ * delta);
       ball.position.set(ballX, 0.24 + Math.abs(velocityX + velocityZ) * 0.012, ballZ);
-      ball.rotation.x += velocityZ * delta / 0.23;
-      ball.rotation.z -= velocityX * delta / 0.23;
+      ball.rotation.x += velocityZ * delta / ballRadius;
+      ball.rotation.z -= velocityX * delta / ballRadius;
       board.rotation.z += (targetX * -0.055 - board.rotation.z) * Math.min(delta * 4, 1);
       board.rotation.x += (targetZ * 0.055 - board.rotation.x) * Math.min(delta * 4, 1);
       if (now - lastTimeUpdate > 250) {
@@ -603,11 +642,52 @@ export async function mountMazeGame() {
     releaseWakeLock();
   }
 
+  function isMazeFullscreen() {
+    return document.fullscreenElement === shell || document.webkitFullscreenElement === shell;
+  }
+
+  async function lockPortraitOrientation() {
+    if (!isMazeFullscreen()) return;
+    const orientation = screen.orientation;
+    if (!orientation || typeof orientation.lock !== "function") {
+      status.textContent = "Acest browser nu permite blocarea orientării în ecran complet.";
+      return;
+    }
+
+    try {
+      await orientation.lock("portrait");
+      if (!isMazeFullscreen()) orientation.unlock?.();
+    } catch (error) {
+      if (isMazeFullscreen()) {
+        console.warn("Orientarea portret nu a putut fi blocată.", error);
+        status.textContent = "Dispozitivul nu a permis blocarea orientării în ecran complet.";
+      }
+    }
+  }
+
+  function unlockOrientation() {
+    const orientation = screen.orientation;
+    if (orientation && typeof orientation.unlock === "function") orientation.unlock();
+    if (status.textContent.includes("blocarea orientării")) status.textContent = "";
+  }
+
   function setFullscreenState() {
-    const isFullscreen = document.fullscreenElement === shell || document.webkitFullscreenElement === shell;
+    const isFullscreen = isMazeFullscreen();
     fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
     fullscreenButton.setAttribute("aria-label", isFullscreen ? "Ieși din ecranul complet" : "Activează ecranul complet");
-    resizeRenderer();
+    if (!isFullscreen) unlockOrientation();
+
+    window.cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+    window.cancelAnimationFrame(fullscreenResizeFrame);
+    fullscreenResizeFrame = window.requestAnimationFrame(() => {
+      fullscreenResizeFrame = 0;
+      resizeRenderer();
+      if (active && started) {
+        lastFrame = performance.now();
+        animationFrame = window.requestAnimationFrame(animate);
+      }
+    });
   }
 
   async function toggleFullscreen() {
@@ -621,6 +701,7 @@ export async function mountMazeGame() {
         const requestFullscreen = shell.requestFullscreen || shell.webkitRequestFullscreen;
         if (!requestFullscreen) throw new Error("Ecranul complet nu este disponibil în acest browser.");
         await requestFullscreen.call(shell);
+        await lockPortraitOrientation();
       }
     } catch (error) {
       console.warn("Ecranul complet nu este disponibil.", error);
@@ -630,10 +711,13 @@ export async function mountMazeGame() {
 
   function onVisibilityChange() {
     if (document.visibilityState !== "visible") {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
       releaseWakeLock();
     } else if (active && started) {
       requestWakeLock();
       lastFrame = performance.now();
+      if (!animationFrame) animationFrame = window.requestAnimationFrame(animate);
     }
   }
 
@@ -676,6 +760,8 @@ export async function mountMazeGame() {
     destroy() {
       disposed = true;
       setActive(false);
+      window.cancelAnimationFrame(fullscreenResizeFrame);
+      fullscreenResizeFrame = 0;
       resizeObserver.disconnect();
       window.removeEventListener("devicemotion", onDeviceMotion);
       document.removeEventListener("visibilitychange", onVisibilityChange);
