@@ -299,6 +299,12 @@ export async function mountMazeGame() {
     elapsed = 0;
     timeOutput.textContent = "00:00";
 
+    resizeRenderer();
+    renderer.render(scene, camera);
+  }
+
+  function fitCamera() {
+    if (!boardWidth || !boardDepth) return;
     const aspect = Math.max(viewport.clientWidth / Math.max(viewport.clientHeight, 1), 0.4);
     const extent = Math.max(boardDepth, boardWidth / aspect);
     const distance = Math.max(12, extent * 1.3);
@@ -306,8 +312,6 @@ export async function mountMazeGame() {
     camera.lookAt(0, 0, 0);
     camera.far = distance * 4;
     camera.updateProjectionMatrix();
-    resizeRenderer();
-    renderer.render(scene, camera);
   }
 
   function resizeRenderer() {
@@ -315,7 +319,8 @@ export async function mountMazeGame() {
     const height = Math.max(1, viewport.clientHeight);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    fitCamera();
+    if (!started) renderer.render(scene, camera);
   }
 
   function setOverlay(title, copy, buttonText) {
