@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="car-game.css" />
     <link rel="stylesheet" href="maze-game.css" />
+    <link rel="stylesheet" href="drone-game.css" />
   </head>
   <body>
     <main class="app">
@@ -50,6 +51,7 @@
         <button class="game-tab" type="button" data-game="riddle-game" aria-pressed="false">🧠 Ghicitori</button>
         <button class="game-tab" type="button" data-game="maze-game" aria-pressed="false">🌀 Labirint 3D</button>
         <button class="game-tab" type="button" data-game="car-game-pro" aria-pressed="false">🏎️ Condus Pro</button>
+        <button class="game-tab" type="button" data-game="drone-game" aria-pressed="false">🚁 Drone FPV</button>
       </nav>
 
       <section class="game" id="puzzle-game" aria-labelledby="game-title">
@@ -239,6 +241,48 @@
           <p class="car-game-status" id="car-game-status" role="status" aria-live="polite"></p>
         </div>
         <div class="car-game-note"><span aria-hidden="true">✧</span> Cinci peisaje mereu noi. Un drum de neuitat.</div>
+      </section>
+
+      <section class="game drone-game" id="drone-game" aria-labelledby="drone-title" hidden>
+        <div class="drone-heading">
+          <div>
+            <div class="eyebrow"><span aria-hidden="true">✦</span> FPV FLIGHT SIMULATOR · CONTROL PRIN MIȘCARE</div>
+            <h1 id="drone-title">Zboară <span>fără limite.</span></h1>
+            <p>Înclină telefonul ca să pilotezi. Treci prin porți și evită obstacolele.</p>
+          </div>
+        </div>
+        <div class="drone-shell">
+          <div class="drone-hud">
+            <div><span>VITEZĂ</span><strong id="drone-speed">0 <small>KM/H</small></strong></div>
+            <div><span>PORȚI</span><strong id="drone-gates">0</strong></div>
+            <div><span>CRONOMETRU</span><strong id="drone-time">00:00</strong></div>
+          </div>
+          <div class="drone-viewport" id="drone-viewport">
+            <canvas id="drone-canvas" aria-label="Simulator de zbor FPV 3D, pilotat prin mișcarea telefonului"></canvas>
+            <div class="drone-topline">
+              <span class="drone-location"><i aria-hidden="true"></i><span id="drone-environment">AERODROMUL ALPIN</span><b id="drone-difficulty">ÎNCEPĂTOR</b></span>
+              <div class="drone-actions">
+                <button class="drone-new-run" id="drone-new-run" type="button" aria-label="Pornește o cursă nouă">↻</button>
+                <button class="drone-view-toggle" id="drone-view-toggle" type="button" aria-pressed="false">◎ <span>CAMERĂ DIN SPATE</span></button>
+                <button class="drone-fullscreen" id="drone-fullscreen" type="button" aria-label="Activează ecranul complet" aria-pressed="false">⛶</button>
+              </div>
+            </div>
+            <div class="drone-crosshair" aria-hidden="true"><i></i><b></b><i></i></div>
+            <div class="drone-message" id="drone-message">
+              <span class="drone-kicker">GATA DE DECOLARE?</span>
+              <strong id="drone-message-title">Simte fiecare viraj.</strong>
+              <span id="drone-message-copy">Așază telefonul într-o poziție confortabilă. Cursa îți alege aleatoriu următorul mediu.</span>
+              <button class="drone-start" id="drone-start" type="button">Pornește zborul <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+          <div class="drone-footer">
+            <button class="drone-accel-mode" id="drone-accel-mode" type="button" aria-pressed="false">⚡ ACCELERAȚIE · AUTO</button>
+            <button class="drone-accelerate" id="drone-accelerate" type="button" hidden>ȚINE APĂSAT PENTRU ACCELERAȚIE</button>
+            <span class="drone-tip">Înclină înainte/înapoi pentru urcare · stânga/dreapta pentru viraj</span>
+          </div>
+          <p class="drone-status" id="drone-status" role="status" aria-live="polite"></p>
+        </div>
+        <p class="drone-note"><span aria-hidden="true">✧</span> 7 medii de la plajă și junglă la oraș și tunel, alese aleatoriu. Activează ecranul complet pentru a menține ecranul aprins.</p>
       </section>
 
       <section class="game maze-game" id="maze-game" aria-labelledby="maze-title" hidden>

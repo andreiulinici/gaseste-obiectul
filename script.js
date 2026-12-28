@@ -552,15 +552,25 @@ nextButton.addEventListener("click", () => {
   const gameViews = document.querySelectorAll("section.game");
   const appFooter = document.querySelector("footer");
   const mazeMediaQuery = window.matchMedia("(max-width: 760px) and (hover: none)");
+  const droneMediaQuery = window.matchMedia("(pointer: coarse) and (hover: none)");
+  const isGameAvailable = (game) => (
+    (game !== "maze-game" || mazeMediaQuery.matches)
+    && (game !== "drone-game" || droneMediaQuery.matches)
+  );
   const availableGameTabs = Array.from(gameTabs).filter((tab) => (
-    tab.dataset.game !== "maze-game" || mazeMediaQuery.matches
+    isGameAvailable(tab.dataset.game)
   ));
   const savedGame = localStorage.getItem("gaseste-obiectul-current-game");
-  const pathGame = location.pathname.replace(/\/+$/, "").endsWith("/car-game-pro") ? "car-game-pro" : null;
+  const initialPath = location.pathname.replace(/\/+$/, "");
+  const pathGameCandidate = initialPath.endsWith("/car-game-pro") ? "car-game-pro"
+    : initialPath.endsWith("/drone-fpv-challenge") ? "drone-game" : null;
+  const pathGame = isGameAvailable(pathGameCandidate) ? pathGameCandidate : null;
   const currentGame = pathGame || (availableGameTabs.some((tab) => tab.dataset.game === savedGame)
     ? savedGame
     : availableGameTabs[0].dataset.game);
-  if (location.protocol !== "file:"
+  if (location.protocol !== "file:" && initialPath.endsWith("/drone-fpv-challenge") && !droneMediaQuery.matches) {
+    history.replaceState({ game: currentGame }, "", "/");
+  } else if (location.protocol !== "file:"
     && !Array.from(gameTabs).some((tab) => tab.dataset.game === history.state?.game)) {
     history.replaceState({ game: currentGame }, "", location.href);
   }
@@ -590,6 +600,8 @@ nextButton.addEventListener("click", () => {
   let carGamePromise;
   let mazeGamePromise;
   let mazeGameController;
+  let droneGamePromise;
+  let droneGameController;
   let activeGame = currentGame;
 
   gameTabs.forEach((tab) => {
@@ -600,7 +612,7 @@ nextButton.addEventListener("click", () => {
   gameViews.forEach((view) => {
     view.hidden = view.id !== currentGame;
   });
-  appFooter.hidden = currentGame === "car-game-pro" || currentGame === "maze-game";
+  appFooter.hidden = currentGame === "car-game-pro" || currentGame === "maze-game" || currentGame === "drone-game";
   localStorage.setItem("gaseste-obiectul-current-game", currentGame);
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
@@ -675,9 +687,27 @@ nextButton.addEventListener("click", () => {
       });
   }
 
+  function loadDroneGame() {
+    if (droneGamePromise) return;
+    droneGamePromise = import("./drone-game.js")
+      .then(({ mountDroneGame }) => mountDroneGame())
+      .then((controller) => {
+        droneGameController = controller;
+        controller.setActive(activeGame === "drone-game");
+      })
+      .catch((error) => {
+        console.error("Simulatorul FPV 3D nu a putut fi pornit.", error);
+        const status = document.querySelector("#drone-status");
+        if (status && !status.textContent) {
+          status.textContent = "Simulatorul 3D nu a putut porni. Verifică conexiunea și încearcă din nou.";
+        }
+        droneGamePromise = undefined;
+      });
+  }
+
   function selectGame(game) {
     const selectedTab = Array.from(gameTabs).find((tab) => tab.dataset.game === game);
-    if (!selectedTab || (game === "maze-game" && !mazeMediaQuery.matches)) return;
+    if (!selectedTab || !isGameAvailable(game)) return;
     activeGame = game;
     localStorage.setItem("gaseste-obiectul-current-game", game);
     gameTabs.forEach((tab) => {
@@ -688,11 +718,13 @@ nextButton.addEventListener("click", () => {
     gameViews.forEach((view) => {
       view.hidden = view.id !== game;
     });
-    appFooter.hidden = game === "car-game-pro" || game === "maze-game";
+    appFooter.hidden = game === "car-game-pro" || game === "maze-game" || game === "drone-game";
 
     if (game === "car-game-pro") loadCarGame();
     if (game === "maze-game") loadMazeGame();
+    if (game === "drone-game") loadDroneGame();
     mazeGameController?.setActive(game === "maze-game");
+    droneGameController?.setActive(game === "drone-game");
     if (game === "alphabet-game") {
       prepareOfflineVoice();
       unlockAudioPlayback();
@@ -704,13 +736,20 @@ nextButton.addEventListener("click", () => {
 
   function updateGameRoute(game) {
     if (location.protocol === "file:") return;
-    const path = game === "car-game-pro" ? "/car-game-pro" : "/";
+    const path = game === "car-game-pro" ? "/car-game-pro"
+      : game === "drone-game" ? "/drone-fpv-challenge" : "/";
     if (location.pathname !== path) history.pushState({ game }, "", path);
     else history.replaceState({ game }, "", location.href);
   }
 
   mazeMediaQuery.addEventListener("change", (event) => {
     if (!event.matches && activeGame === "maze-game") {
+      selectGame("puzzle-game");
+      updateGameRoute("puzzle-game");
+    }
+  });
+  droneMediaQuery.addEventListener("change", (event) => {
+    if (!event.matches && activeGame === "drone-game") {
       selectGame("puzzle-game");
       updateGameRoute("puzzle-game");
     }
@@ -983,7 +1022,10 @@ nextButton.addEventListener("click", () => {
     });
   });
   window.addEventListener("popstate", () => {
-    const route = location.pathname.replace(/\/+$/, "").endsWith("/car-game-pro") ? "car-game-pro" : null;
+    const pathname = location.pathname.replace(/\/+$/, "");
+    const routeCandidate = pathname.endsWith("/car-game-pro") ? "car-game-pro"
+      : pathname.endsWith("/drone-fpv-challenge") ? "drone-game" : null;
+    const route = isGameAvailable(routeCandidate) ? routeCandidate : null;
     const historyGame = history.state?.game;
     const game = route || (availableGameTabs.some((tab) => tab.dataset.game === historyGame)
       ? historyGame
@@ -1014,6 +1056,9 @@ nextButton.addEventListener("click", () => {
   }
   if (currentGame === "maze-game") {
     loadMazeGame();
+  }
+  if (currentGame === "drone-game") {
+    loadDroneGame();
   }
 }
 

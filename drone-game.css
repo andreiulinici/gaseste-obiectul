@@ -1,0 +1,151 @@
+.drone-game {
+  width: min(100% - 36px, 1120px);
+  padding-top: 21px;
+}
+
+.drone-heading { margin-bottom: 19px; text-align: center; }
+.drone-heading .eyebrow { margin-bottom: 7px; color: #63877f; font-size: 9px; letter-spacing: .19em; }
+.drone-heading h1 { color: #283447; font-size: clamp(32px, 5vw, 46px); letter-spacing: -.055em; }
+.drone-heading h1 span { color: #34d5a5; }
+.drone-heading p { margin: 7px 0 0; color: #777f8e; font-size: 12px; font-weight: 700; }
+
+.drone-shell {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #253344;
+  border-radius: 23px;
+  background: #101923;
+  box-shadow: 0 20px 55px #10192330;
+}
+
+.drone-hud {
+  display: grid;
+  min-height: 67px;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  padding: 9px 22px;
+  background: #111d29;
+}
+
+.drone-hud > div { display: grid; gap: 4px; }
+.drone-hud > div + div { padding-left: 18px; border-left: 1px solid #2a3848; }
+.drone-hud span { color: #8292a4; font-size: 8px; font-weight: 900; letter-spacing: .15em; }
+.drone-hud strong { color: #f3f7fa; font-size: 17px; font-weight: 900; }
+.drone-hud strong small { color: #9eacb9; font-size: 8px; letter-spacing: .1em; }
+
+.drone-viewport {
+  position: relative;
+  height: clamp(420px, 68vh, 720px);
+  min-height: 420px;
+  overflow: hidden;
+  background: #162631;
+  isolation: isolate;
+}
+
+#drone-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.drone-topline { position: absolute; z-index: 4; top: 16px; right: 18px; left: 18px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.drone-location, .drone-view-toggle, .drone-fullscreen, .drone-new-run {
+  display: inline-flex;
+  min-height: 35px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border: 1px solid #ffffff50;
+  border-radius: 11px;
+  background: #101a20a6;
+  color: #f5f8fa;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .13em;
+  backdrop-filter: blur(9px);
+}
+.drone-location i { width: 7px; height: 7px; border-radius: 50%; background: #47f0b5; box-shadow: 0 0 12px #47f0b5; }
+.drone-location b { padding-left: 8px; border-left: 1px solid #ffffff50; color: #8ff5d0; font-size: 7px; }
+.drone-actions { display: flex; align-items: center; gap: 7px; pointer-events: none; }
+.drone-view-toggle, .drone-fullscreen, .drone-new-run { pointer-events: auto; cursor: pointer; }
+.drone-fullscreen, .drone-new-run { display: grid; width: 35px; min-height: 35px; place-items: center; padding: 0; font: 20px Arial, sans-serif; letter-spacing: 0; }
+.drone-new-run { font-size: 22px; }
+.drone-view-toggle:hover, .drone-view-toggle[aria-pressed="true"], .drone-fullscreen:hover, .drone-fullscreen[aria-pressed="true"], .drone-new-run:hover { border-color: #53edbd; background: #1d5e55c9; }
+.drone-view-toggle:focus-visible, .drone-fullscreen:focus-visible, .drone-new-run:focus-visible, .drone-start:focus-visible, .drone-footer button:focus-visible { outline: 3px solid #ffd66d; outline-offset: 3px; }
+
+.drone-crosshair { position: absolute; z-index: 2; top: 50%; left: 50%; display: flex; width: 34px; height: 34px; align-items: center; justify-content: center; gap: 6px; border: 1px solid #ffffff55; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.drone-crosshair i { width: 3px; height: 3px; border-radius: 50%; background: #b7ffe5; box-shadow: 0 0 7px #b7ffe5; }
+.drone-crosshair b { position: absolute; width: 1px; height: 1px; background: #b7ffe5; }
+
+.drone-message { position: absolute; z-index: 3; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; padding: 25px; background: linear-gradient(180deg, #0b15172e, #0b1517b8); color: #f6f9fa; text-align: center; backdrop-filter: blur(3px); transition: opacity .25s ease, visibility .25s ease; }
+.drone-message.is-hidden { visibility: hidden; opacity: 0; pointer-events: none; }
+.drone-kicker { color: #72efc2; font-size: 9px; font-weight: 900; letter-spacing: .22em; }
+.drone-message strong { font-family: Georgia, serif; font-size: clamp(28px, 5vw, 48px); font-weight: 500; letter-spacing: -.04em; }
+.drone-message > span:not(.drone-kicker) { max-width: 380px; color: #d3dddf; font-size: 12px; line-height: 1.55; }
+.drone-start { display: inline-flex; min-height: 47px; align-items: center; gap: 12px; margin-top: 7px; padding: 0 20px; border: 0; border-radius: 14px; background: #5ae9b7; box-shadow: 0 4px 0 #209e78; color: #10251f; cursor: pointer; font-size: 11px; font-weight: 900; }
+.drone-start:hover { background: #8dffd4; transform: translateY(-1px); }
+.drone-start span { font-size: 16px; }
+
+.drone-footer { display: flex; min-height: 53px; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 17px; background: #111d29; }
+.drone-footer button { min-height: 34px; border: 1px solid #354657; border-radius: 10px; background: #192735; color: #dfe9ed; cursor: pointer; font-size: 8px; font-weight: 900; letter-spacing: .06em; }
+.drone-accel-mode { padding: 0 11px; }
+.drone-accel-mode[aria-pressed="true"] { border-color: #4cd8a8; background: #183c36; color: #79f2c4; }
+.drone-accelerate { padding: 0 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.drone-accelerate:active, .drone-accelerate.is-pressed { background: #265649; color: #8affd5; }
+.drone-accelerate[hidden] { display: none; }
+.drone-tip { color: #98a7b3; font-size: 9px; font-weight: 700; }
+.drone-status { min-height: 0; margin: 0; padding: 0 15px; color: #9ab6ae; font-size: 10px; text-align: center; }
+.drone-status:not(:empty) { padding: 0 15px 10px; }
+.drone-note { display: flex; justify-content: center; gap: 7px; margin: 13px 0 0; color: #7d8996; font-size: 10px; font-weight: 800; text-align: center; }
+.drone-note span { color: #4bd8a9; }
+
+.game-tab[data-game="drone-game"],
+#drone-game { display: none !important; }
+
+.drone-shell:fullscreen, .drone-shell:-webkit-full-screen, .drone-shell.is-fullscreen {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+}
+.drone-shell:fullscreen .drone-viewport, .drone-shell:-webkit-full-screen .drone-viewport, .drone-shell.is-fullscreen .drone-viewport { height: auto; min-height: 0; flex: 1 1 0; }
+.drone-shell:fullscreen .drone-hud, .drone-shell:-webkit-full-screen .drone-hud, .drone-shell.is-fullscreen .drone-hud { padding-top: calc(9px + env(safe-area-inset-top, 0px)); }
+.drone-shell:fullscreen .drone-topline, .drone-shell:-webkit-full-screen .drone-topline, .drone-shell.is-fullscreen .drone-topline { top: calc(16px + env(safe-area-inset-top, 0px)); }
+.drone-shell:fullscreen .drone-footer, .drone-shell:-webkit-full-screen .drone-footer, .drone-shell.is-fullscreen .drone-footer { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+
+@media (pointer: coarse) and (hover: none) {
+  .game-tab[data-game="drone-game"] { display: inline-flex !important; align-items: center; }
+  #drone-game:not([hidden]) { display: flex !important; }
+  #drone-game[hidden] { display: none !important; }
+}
+
+@media (max-width: 560px) {
+  .drone-game { width: calc(100% - 22px); padding-top: 12px; }
+  .drone-heading { margin-bottom: 13px; }
+  .drone-heading .eyebrow { font-size: 7px; letter-spacing: .15em; }
+  .drone-heading h1 { font-size: 33px; }
+  .drone-heading p { max-width: 330px; margin-right: auto; margin-left: auto; font-size: 10px; }
+  .drone-shell { border-radius: 18px; }
+  .drone-hud { min-height: 61px; padding: 8px 12px; }
+  .drone-hud > div + div { padding-left: 10px; }
+  .drone-hud span { font-size: 7px; letter-spacing: .1em; }
+  .drone-hud strong { font-size: 14px; }
+  .drone-viewport { height: max(410px, 61svh); min-height: 410px; max-height: 720px; }
+  .drone-topline { top: 11px; right: 10px; left: 10px; }
+  .drone-location, .drone-view-toggle { min-height: 31px; font-size: 7px; }
+  .drone-location { gap: 5px; padding: 0 8px; letter-spacing: .08em; }
+  .drone-location b { padding-left: 5px; font-size: 6px; }
+  .drone-actions { gap: 5px; }
+  .drone-fullscreen, .drone-new-run { width: 31px; min-height: 31px; font-size: 17px; }
+  .drone-new-run { font-size: 19px; }
+  .drone-footer { min-height: 48px; gap: 7px; padding: 7px 9px; }
+  .drone-footer button { min-height: 32px; font-size: 7px; }
+  .drone-tip { display: none; }
+  .drone-accel-mode, .drone-accelerate { padding: 0 8px; }
+  .drone-note { font-size: 9px; line-height: 1.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drone-message, .drone-start { transition-duration: .01ms; }
+}
